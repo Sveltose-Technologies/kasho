@@ -1,0 +1,8 @@
+{
+  "name": "Kasho",
+  "description": "A professional and responsive full-stack business ledger, inventory tracker, and sales billing system powered by Gemini AI strategic business analysis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "parties": [
+    {
+      "id": "p1",
+      "name": "Ashish",
+      "phone": "+1 (555) 019-2834",
+      "email": "billing@acme.com",
+      "type": "customer",
+      "balance": 1420,
+      "address": "128 Industrial Parkway, Suite A, New York, NY",
+      "createdAt": "2026-06-01T10:00:00.000Z"
+    },
+    {
+      "id": "p2",
+      "name": "Nexus Retailers",
+      "phone": "+1 (555) 024-9182",
+      "email": "nexus.retail@example.com",
+      "type": "customer",
+      "balance": 0,
+      "address": "452 Broadway Ave, Seattle, WA",
+      "createdAt": "2026-06-05T14:30:00.000Z"
+    },
+    {
+      "id": "p3",
+      "name": "Zenith Global Solutions",
+      "phone": "+1 (555) 031-4829",
+      "email": "vendor@zenithglobal.com",
+      "type": "vendor",
+      "balance": -750,
+      "address": "89 Logistics Way, Chicago, IL",
+      "createdAt": "2026-06-02T09:15:00.000Z"
+    },
+    {
+      "id": "p4",
+      "name": "Pristine Tech Distributing",
+      "phone": "+1 (555) 048-2831",
+      "email": "sales@pristinetech.com",
+      "type": "vendor",
+      "balance": 0,
+      "address": "100 Tech Drive, San Jose, CA",
+      "createdAt": "2026-06-10T11:00:00.000Z"
+    }
+  ],
+  "items": [
+    {
+      "id": "i1",
+      "name": "Pro Wireless Mouse M300",
+      "sku": "MS-W300-BLK",
+      "purchasePrice": 15,
+      "salePrice": 35,
+      "stock": 42,
+      "category": "Peripherals",
+      "minStockAlert": 10,
+      "createdAt": "2026-06-01T10:00:00.000Z"
+    },
+    {
+      "id": "i2",
+      "name": "Mechanical Backlit Keyboard K800",
+      "sku": "KB-M800-RGB",
+      "purchasePrice": 40,
+      "salePrice": 85,
+      "stock": 18,
+      "category": "Peripherals",
+      "minStockAlert": 5,
+      "createdAt": "2026-06-01T10:15:00.000Z"
+    },
+    {
+      "id": "i3",
+      "name": "UltraWide Curved Monitor 34\"",
+      "sku": "MN-C34-IPS",
+      "purchasePrice": 180,
+      "salePrice": 349.99,
+      "stock": 4,
+      "category": "Monitors",
+      "minStockAlert": 5,
+      "createdAt": "2026-06-02T16:20:00.000Z"
+    },
+    {
+      "id": "i4",
+      "name": "USB-C Multiport Adapter 8-in-1",
+      "sku": "HUB-C8-SLV",
+      "purchasePrice": 12.5,
+      "salePrice": 29.99,
+      "stock": 65,
+      "category": "Adapters",
+      "minStockAlert": 15,
+      "createdAt": "2026-06-05T11:00:00.000Z"
+    },
+    {
+      "id": "i5",
+      "name": "Thunderbolt 4 Pro Cable 2m",
+      "sku": "CBL-TB4-2M",
+      "purchasePrice": 8,
+      "salePrice": 19.99,
+      "stock": 8,
+      "category": "Cables",
+      "minStockAlert": 10,
+      "createdAt": "2026-06-08T13:45:00.000Z"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "inv1",
+      "invoiceNumber": "INV-2026-001",
+      "date": "2026-06-15T14:00:00.000Z",
+      "partyId": "p1",
+      "partyName": "Acme Corporates",
+      "items": [
+        {
+          "itemId": "i1",
+          "name": "Pro Wireless Mouse M300",
+          "quantity": 10,
+          "unitPrice": 35,
+          "discount": 10,
+          "total": 315
+        },
+        {
+          "itemId": "i2",
+          "name": "Mechanical Backlit Keyboard K800",
+          "quantity": 5,
+          "unitPrice": 85,
+          "discount": 0,
+          "total": 425
+        }
+      ],
+      "subtotal": 740,
+      "discount": 20,
+      "tax": 8.25,
+      "taxAmount": 59.4,
+      "total": 779.4,
+      "paidAmount": 779.4,
+      "status": "paid",
+      "notes": "Thank you for your bulk purchase!",
+      "createdAt": "2026-06-15T14:00:00.000Z"
+    },
+    {
+      "id": "inv2",
+      "invoiceNumber": "INV-2026-002",
+      "date": "2026-06-22T11:30:00.000Z",
+      "partyId": "p1",
+      "partyName": "Acme Corporates",
+      "items": [
+        {
+          "itemId": "i3",
+          "name": "UltraWide Curved Monitor 34\"",
+          "quantity": 4,
+          "unitPrice": 349.99,
+          "discount": 5,
+          "total": 1329.96
+        }
+      ],
+      "subtotal": 1329.96,
+      "discount": 0,
+      "tax": 8.25,
+      "taxAmount": 109.72,
+      "total": 1439.68,
+      "paidAmount": 19.68,
+      "status": "partial",
+      "notes": "Delivery scheduled for Wednesday.",
+      "createdAt": "2026-06-22T11:30:00.000Z"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "t1",
+      "type": "sale",
+      "date": "2026-06-15T14:00:00.000Z",
+      "partyId": "p1",
+      "partyName": "Acme Corporates",
+      "invoiceId": "inv1",
+      "amount": 779.4,
+      "description": "Invoice INV-2026-001 issued",
+      "createdAt": "2026-06-15T14:00:00.000Z"
+    },
+    {
+      "id": "t2",
+      "type": "payment",
+      "date": "2026-06-15T14:15:00.000Z",
+      "partyId": "p1",
+      "partyName": "Acme Corporates",
+      "invoiceId": "inv1",
+      "amount": 779.4,
+      "description": "Received full payment for INV-2026-001",
+      "createdAt": "2026-06-15T14:15:00.000Z"
+    },
+    {
+      "id": "t3",
+      "type": "sale",
+      "date": "2026-06-22T11:30:00.000Z",
+      "partyId": "p1",
+      "partyName": "Acme Corporates",
+      "invoiceId": "inv2",
+      "amount": 1439.68,
+      "description": "Invoice INV-2026-002 issued",
+      "createdAt": "2026-06-22T11:30:00.000Z"
+    },
+    {
+      "id": "t4",
+      "type": "payment",
+      "date": "2026-06-22T11:45:00.000Z",
+      "partyId": "p1",
+      "partyName": "Acme Corporates",
+      "invoiceId": "inv2",
+      "amount": 19.68,
+      "description": "Partial payment received for INV-2026-002",
+      "createdAt": "2026-06-22T11:45:00.000Z"
+    }
+  ],
+  "profile": {
+    "businessName": "Jewellery",
+    "phone": "9201041255",
+    "gstin": "",
+    "email": "",
+    "businessType": "",
+    "businessCategory": "",
+    "state": "",
+    "pincode": "",
+    "address": ""
+  }
+}
