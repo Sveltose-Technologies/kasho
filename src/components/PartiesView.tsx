@@ -8,7 +8,7 @@ import {
   MapPin, 
   Trash2, 
   Edit3, 
-  DollarSign, 
+  IndianRupee, 
   UserMinus,
   CheckCircle,
   XCircle,
@@ -25,6 +25,7 @@ import {
   MoreVertical
 } from 'lucide-react';
 import { Party, PartyType, Transaction, SalesInvoice } from '../types';
+import AddPartyModal from './AddPartyModal';
 
 interface PartiesViewProps {
   parties: Party[];
@@ -53,14 +54,9 @@ export default function PartiesView({
   const [showPayModal, setShowPayModal] = useState(false);
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
 
-  // Form states
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [type, setType] = useState<PartyType>('customer');
-  const [balance, setBalance] = useState('');
-  const [address, setAddress] = useState('');
+  // Modal states
   const [editingPartyId, setEditingPartyId] = useState<string | null>(null);
+  const [editingPartyData, setEditingPartyData] = useState<Party | null>(null);
 
   // Payment states
   const [paymentAmount, setPaymentAmount] = useState('');
@@ -74,50 +70,25 @@ export default function PartiesView({
     return matchesSearch && matchesFilter;
   });
 
-  const resetForm = () => {
-    setName('');
-    setPhone('');
-    setEmail('');
-    setType('customer');
-    setBalance('');
-    setAddress('');
+  const handleAdd = () => {
     setEditingPartyId(null);
+    setEditingPartyData(null);
+    setShowAddModal(true);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim()) return;
-
-    const partyData = {
-      name,
-      phone,
-      email,
-      type,
-      balance: Number(balance) || 0,
-      address
-    };
-
+  const handleSaveParty = async (partyData: Omit<Party, 'id' | 'createdAt'>) => {
     let success = false;
     if (editingPartyId) {
       success = await onUpdateParty(editingPartyId, partyData);
     } else {
       success = await onAddParty(partyData);
     }
-
-    if (success) {
-      setShowAddModal(false);
-      resetForm();
-    }
+    return success;
   };
 
   const handleEdit = (party: Party) => {
     setEditingPartyId(party.id);
-    setName(party.name);
-    setPhone(party.phone);
-    setEmail(party.email);
-    setType(party.type);
-    setBalance(String(party.balance));
-    setAddress(party.address);
+    setEditingPartyData(party);
     setShowAddModal(true);
   };
 
@@ -151,7 +122,7 @@ export default function PartiesView({
         number: i.invoiceNumber,
         date: new Date(i.date).toLocaleDateString('en-GB'),
         total: i.total,
-        balance: i.balanceDue || 0
+        balance: i.total - i.paidAmount
       }))
     : [];
 
@@ -197,7 +168,7 @@ export default function PartiesView({
         </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={() => { resetForm(); setShowAddModal(true); }}
+            onClick={handleAdd}
             className="flex items-center gap-1.5 px-4 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full text-[13px] font-bold transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Add Party
@@ -260,57 +231,34 @@ export default function PartiesView({
           {selectedParty ? (
             <>
               {/* Header */}
-              <div className="bg-white px-6 py-4 flex items-center justify-between border-b border-slate-200 shrink-0">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-[15px] font-semibold text-slate-800">{selectedParty.name}</h2>
-                  <button onClick={() => handleEdit(selectedParty)} className="text-blue-500 hover:bg-blue-50 p-1.5 rounded-full cursor-pointer">
+              <div className="bg-white px-6 pt-5 pb-3 border-b border-slate-200 shrink-0">
+                <div className="flex items-center gap-2 mb-6">
+                  <h2 className="text-[13px] font-bold text-slate-800 uppercase tracking-wide">{selectedParty.name}</h2>
+                  <button onClick={() => handleEdit(selectedParty)} className="text-blue-500 hover:bg-blue-50 p-1 rounded transition-colors cursor-pointer">
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
-                  <button onClick={() => {
-                        if (confirm(`Are you sure you want to delete ${selectedParty.name}?`)) {
-                          onDeleteParty(selectedParty.id);
-                          setSelectedParty(null);
-                        }
-                      }} className="text-slate-400 hover:bg-rose-50 hover:text-rose-500 p-1.5 rounded-full cursor-pointer ml-1">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
                 </div>
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-7 h-7 bg-green-500 text-white rounded-full cursor-pointer">
-                    <MessageSquare className="w-4 h-4" />
-                  </div>
-                  <div className="flex items-center justify-center w-7 h-7 bg-orange-100 text-orange-500 rounded-full cursor-pointer">
-                    <Phone className="w-3.5 h-3.5" />
-                  </div>
-                  <div className="flex items-center justify-center w-7 h-7 border border-red-200 text-red-500 rounded-full cursor-pointer">
-                    <Info className="w-4 h-4" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Transactions Title Bar */}
-              <div className="bg-slate-50 px-6 py-2.5 flex items-center justify-between border-b border-slate-200 shrink-0">
-                <h3 className="text-[13px] font-semibold text-slate-700">Transactions</h3>
-                <div className="flex items-center gap-4">
-                  <button onClick={() => handlePayClick(selectedParty)} className="px-3 py-1 bg-teal-600 text-white rounded-md text-[11px] font-semibold hover:bg-teal-700 cursor-pointer transition-colors shadow-2xs">
-                    Record Payment
-                  </button>
-                  <Search className="w-4 h-4 text-slate-400 cursor-pointer hover:text-slate-600" />
-                  <Printer className="w-4 h-4 text-slate-400 cursor-pointer hover:text-slate-600" />
-                  <FileSpreadsheet className="w-4 h-4 text-green-600 cursor-pointer hover:text-green-700" />
+                
+                {/* Transactions Tab */}
+                <div className="flex items-center gap-6">
+                   <button className="text-[13px] font-semibold text-blue-600 border-b-2 border-blue-600 pb-2 relative top-[1px]">
+                     Transactions
+                   </button>
                 </div>
               </div>
 
               {/* Transactions Table Area */}
-              <div className="flex-1 overflow-auto bg-white">
+              <div className="flex-1 overflow-auto bg-white mt-2">
                 <table className="w-full text-left text-xs text-slate-600">
-                  <thead className="bg-white border-b border-slate-200 text-[11px] text-slate-500 font-semibold sticky top-0 uppercase tracking-wider">
+                  <thead className="bg-white border-b border-slate-100 text-[11px] text-slate-400 font-semibold sticky top-0 uppercase tracking-wider">
                     <tr>
                       <th className="px-6 py-3 font-semibold">Type <Filter className="w-2.5 h-2.5 inline ml-1 text-slate-300" /></th>
                       <th className="px-6 py-3 font-semibold">Number <Filter className="w-2.5 h-2.5 inline ml-1 text-slate-300" /></th>
                       <th className="px-6 py-3 font-semibold">Date <Filter className="w-2.5 h-2.5 inline ml-1 text-slate-300" /></th>
                       <th className="px-6 py-3 font-semibold text-right">Total <Filter className="w-2.5 h-2.5 inline ml-1 text-slate-300" /></th>
-                      <th className="px-6 py-3 font-semibold text-right">Balance <Filter className="w-2.5 h-2.5 inline ml-1 text-slate-300" /></th>
+                      <th className="px-6 py-3 font-semibold text-right">Balance/ Unused <Filter className="w-2.5 h-2.5 inline ml-1 text-slate-300" /></th>
+                      <th className="px-6 py-3 font-semibold">Due Date <Filter className="w-2.5 h-2.5 inline ml-1 text-slate-300" /></th>
+                      <th className="px-6 py-3 font-semibold">Status <Filter className="w-2.5 h-2.5 inline ml-1 text-slate-300" /></th>
                       <th className="px-6 py-3 w-10"></th>
                     </tr>
                   </thead>
@@ -320,8 +268,10 @@ export default function PartiesView({
                         <td className="px-6 py-4 font-medium text-slate-700">{tx.type}</td>
                         <td className="px-6 py-4">{tx.number}</td>
                         <td className="px-6 py-4">{tx.date}</td>
-                        <td className="px-6 py-4 text-right">₹{tx.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-                        <td className="px-6 py-4 text-right">₹{tx.balance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                        <td className="px-6 py-4 text-right">₹ {tx.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                        <td className="px-6 py-4 text-right">₹ {tx.balance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                        <td className="px-6 py-4"></td>
+                        <td className="px-6 py-4 font-semibold text-green-500">Paid</td>
                         <td className="px-6 py-4 text-right"><MoreVertical className="w-4 h-4 text-slate-400 inline cursor-pointer" /></td>
                       </tr>
                     )) : (
@@ -347,110 +297,12 @@ export default function PartiesView({
 
       {/* Add / Edit Party Drawer Dialog */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-3xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-              <h3 className="font-semibold text-slate-800 text-base">
-                {editingPartyId ? 'Update Business Party' : 'Register Business Party'}
-              </h3>
-              <button 
-                onClick={() => setShowAddModal(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200 transition-all cursor-pointer"
-              >
-                <XCircle className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Party Name *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Acme Corporates or David Miller"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 rounded-xl outline-none text-sm transition-all"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Type *</label>
-                  <select
-                    value={type}
-                    onChange={(e) => setType(e.target.value as PartyType)}
-                    className="w-full px-3 py-2 border border-slate-200 focus:border-teal-500 rounded-xl outline-none text-sm transition-all bg-white"
-                  >
-                    <option value="customer">Customer</option>
-                    <option value="vendor">Vendor / Supplier</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Initial Balance ($)</label>
-                  <input
-                    type="number"
-                    placeholder="e.g. 500"
-                    value={balance}
-                    onChange={(e) => setBalance(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-200 focus:border-teal-500 rounded-xl outline-none text-sm transition-all"
-                  />
-                  <span className="text-[10px] text-slate-400 mt-1 block leading-tight">Positive = Receivable, Negative = Payable</span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
-                  <input
-                    type="tel"
-                    placeholder="e.g. +1 (555) 000-0000"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-200 focus:border-teal-500 rounded-xl outline-none text-sm transition-all"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
-                  <input
-                    type="email"
-                    placeholder="e.g. info@acme.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-200 focus:border-teal-500 rounded-xl outline-none text-sm transition-all"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Billing Address</label>
-                <textarea
-                  rows={2}
-                  placeholder="Street Address, City, State, ZIP"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 focus:border-teal-500 rounded-xl outline-none text-sm transition-all resize-none"
-                />
-              </div>
-
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-xs transition-all cursor-pointer"
-                >
-                  {editingPartyId ? 'Save Changes' : 'Create Party'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <AddPartyModal 
+          isOpen={showAddModal} 
+          onClose={() => setShowAddModal(false)} 
+          onSave={handleSaveParty} 
+          initialData={editingPartyData} 
+        />
       )}
 
       {/* Record Custom Payment Dialog */}
@@ -475,18 +327,18 @@ export default function PartiesView({
                 <div>
                   <span className="text-slate-500">Current Balance Ledger:</span>
                   <span className="block text-sm font-bold text-slate-700 mt-0.5">
-                    {selectedParty.balance > 0 ? `Receivable (Owed to Us): $${selectedParty.balance}` : 
-                     selectedParty.balance < 0 ? `Payable (We Owe Supplier): $${Math.abs(selectedParty.balance)}` : 
-                     'Fully Settled ($0.00)'}
+                    {selectedParty.balance > 0 ? `Receivable (Owed to Us): ₹${selectedParty.balance}` : 
+                     selectedParty.balance < 0 ? `Payable (We Owe Supplier): ₹${Math.abs(selectedParty.balance)}` : 
+                     'Fully Settled (₹0.00)'}
                   </span>
                 </div>
                 <ArrowRightLeft className="w-5 h-5 text-teal-600 opacity-60" />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Payment Amount ($) *</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Payment Amount (₹) *</label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 text-sm font-semibold">$</span>
+                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 text-sm font-semibold">₹</span>
                   <input
                     type="number"
                     required
@@ -524,7 +376,7 @@ export default function PartiesView({
                   type="submit"
                   className="px-5 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1"
                 >
-                  <DollarSign className="w-4 h-4" />
+                  <IndianRupee className="w-4 h-4" />
                   Save Transaction
                 </button>
               </div>

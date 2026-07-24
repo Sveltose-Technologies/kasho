@@ -9,7 +9,7 @@ import {
   RefreshCw, 
   ArrowUpRight, 
   ArrowDownLeft,
-  DollarSign,
+  IndianRupee,
   TrendingDown,
   Search,
   Plus,
@@ -111,7 +111,7 @@ export default function DashboardView({
             </div>
           </div>
           <div className="mt-4">
-            <h3 className="text-2xl font-bold text-slate-800">${stats.salesTotal.toLocaleString()}</h3>
+            <h3 className="text-2xl font-bold text-slate-800">₹{stats.salesTotal.toLocaleString()}</h3>
             <span className="text-xs text-emerald-600 font-medium flex items-center gap-1 mt-1">
               <ArrowUpRight className="w-3.5 h-3.5" /> Cumulative revenue
             </span>
@@ -128,11 +128,11 @@ export default function DashboardView({
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-slate-500">Accounts Receivable</span>
             <div className="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
-              <DollarSign className="w-5 h-5" />
+              <IndianRupee className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-4">
-            <h3 className="text-2xl font-bold text-slate-800">${stats.receivableTotal.toLocaleString()}</h3>
+            <h3 className="text-2xl font-bold text-slate-800">₹{stats.receivableTotal.toLocaleString()}</h3>
             <span className="text-xs text-amber-600 font-medium flex items-center gap-1 mt-1">
               <ArrowUpRight className="w-3.5 h-3.5" /> Pending customer collection
             </span>
@@ -153,7 +153,7 @@ export default function DashboardView({
             </div>
           </div>
           <div className="mt-4">
-            <h3 className="text-2xl font-bold text-slate-800">${stats.payableTotal.toLocaleString()}</h3>
+            <h3 className="text-2xl font-bold text-slate-800">₹{stats.payableTotal.toLocaleString()}</h3>
             <span className="text-xs text-rose-600 font-medium flex items-center gap-1 mt-1">
               <ArrowDownLeft className="w-3.5 h-3.5" /> Due to supplier vendors
             </span>
@@ -216,7 +216,7 @@ export default function DashboardView({
                 <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} />
                 <Tooltip 
                   contentStyle={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.05)' }}
-                  formatter={(value) => [`$${value}`, 'Revenue']}
+                  formatter={(value) => [`₹${value}`, 'Revenue']}
                 />
                 <Area type="monotone" dataKey="amount" stroke="#0d9488" strokeWidth={2.5} fillOpacity={1} fill="url(#colorSales)" />
               </AreaChart>
@@ -296,7 +296,7 @@ export default function DashboardView({
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs font-bold text-slate-800">${inv.total.toLocaleString()}</p>
+                      <p className="text-xs font-bold text-slate-800">₹{inv.total.toLocaleString()}</p>
                       <span className={`inline-block text-[9px] font-semibold px-2 py-0.5 rounded-full mt-1 ${
                         inv.status === 'paid' ? 'bg-emerald-50 text-emerald-700' :
                         inv.status === 'partial' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'

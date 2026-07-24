@@ -6,7 +6,7 @@ import {
   ArrowRightLeft, 
   Calendar,
   FileText,
-  DollarSign
+  IndianRupee
 } from 'lucide-react';
 import { Transaction } from '../types';
 
@@ -113,7 +113,7 @@ export default function TransactionsView({ transactions }: TransactionsViewProps
                       <p className={`text-sm md:text-base font-extrabold ${
                         isIncoming ? 'text-emerald-600' : 'text-slate-800'
                       }`}>
-                        {isIncoming ? '+' : '-'}${tx.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        {isIncoming ? '+' : '-'}₹{tx.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </p>
                       <span className={`inline-block text-[9px] font-bold px-2 py-0.5 rounded-full mt-1.5 uppercase ${
                         isIncoming ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700'

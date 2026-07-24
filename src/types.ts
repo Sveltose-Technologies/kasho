@@ -8,6 +8,14 @@ export interface Party {
   type: PartyType;
   balance: number; // Positive = Receivable (for customer), Negative = Payable (for vendor)
   address: string;
+  gstin?: string;
+  partyGroup?: string;
+  gstType?: string;
+  state?: string;
+  shippingAddress?: string;
+  asOfDate?: string;
+  creditLimit?: number;
+  additionalFields?: Record<string, string>;
   createdAt: string;
 }
 
@@ -20,6 +28,22 @@ export interface Item {
   stock: number;
   category: string;
   minStockAlert: number;
+  itemHsn?: string;
+  itemCode?: string;
+  unit?: string;
+  secondaryUnit?: string;
+  conversionRate?: number;
+  mrp?: number;
+  salePriceTaxType?: 'Without Tax' | 'With Tax';
+  discountOnSalePrice?: number;
+  discountType?: 'Percentage' | 'Amount';
+  wholesalePrice?: number;
+  wholesalePriceTaxType?: 'Without Tax' | 'With Tax';
+  minimumWholesaleQty?: number;
+  atPrice?: number;
+  asOfDate?: string;
+  location?: string;
+  images?: string[];
   createdAt: string;
 }
 
@@ -61,6 +85,8 @@ export interface Transaction {
   invoiceId?: string;
   amount: number;
   description: string;
+  paymentTypes?: { type: string; amount: number; referenceNo?: string }[];
+  receiptNo?: string;
   createdAt: string;
 }
 

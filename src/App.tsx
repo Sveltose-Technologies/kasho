@@ -33,6 +33,24 @@ import ItemsView from './components/ItemsView';
 import SalesView from './components/SalesView';
 import TransactionsView from './components/TransactionsView';
 import EditProfileView from './components/EditProfileView';
+import SettingsView from './components/SettingsView';
+import CashInHandView from './components/CashInHandView';
+import BankAccountsView from './components/BankAccountsView';
+import LoanAccountsView from './components/LoanAccountsView';
+import ChequesView from './components/ChequesView';
+import ReportsView from './components/ReportsView';
+import GenericSalesView from './components/GenericSalesView';
+import SaleOrderView from './components/SaleOrderView';
+import DeliveryChallanView from './components/DeliveryChallanView';
+import CreditNoteView from './components/CreditNoteView';
+import PurchaseBillsView from './components/PurchaseBillsView';
+import PaymentInView from './components/PaymentInView';
+import PaymentOutView from './components/PaymentOutView';
+import ExpensesView from './components/ExpensesView';
+import PurchaseOrderView from './components/PurchaseOrderView';
+import PurchaseReturnView from './components/PurchaseReturnView';
+import GodownsView from './components/GodownsView';
+import LoyaltyPointsView from './components/LoyaltyPointsView';
 import { SalesInvoice } from './types';
 
 export default function App() {
@@ -64,21 +82,52 @@ export default function App() {
   const [selectedInvoice, setSelectedInvoice] = useState<SalesInvoice | null>(null);
   const [showMobileDropdown, setShowMobileDropdown] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>('parties');
+  const [loyaltyEnabled, setLoyaltyEnabled] = useState(false);
 
   const menuItems = [
     { id: 'dashboard', label: 'Home', icon: Home },
     {
       id: 'parties', label: 'Parties', icon: Users, subItems: [
         { id: 'parties', label: 'Party Details', actionIcon: Plus },
-        { id: 'whatsapp-connect', label: 'Whatsapp Connect' },
-        { id: 'vyapar-network', label: 'Vyapar Network' }
+        ...(loyaltyEnabled ? [{ id: 'loyalty-points', label: 'Loyalty Points' }] : [])
       ]
     },
-    { id: 'items-menu', label: 'Items', icon: Package, subItems: [{ id: 'items', label: 'Items List' }] },
-    { id: 'sales-menu', label: 'Sale', icon: FileText, subItems: [{ id: 'sales', label: 'Sales List' }] },
-    { id: 'purchase-menu', label: 'Purchase & Expense', icon: ShoppingCart, subItems: [{ id: 'purchase', label: 'Purchase List' }] },
+    {
+      id: 'items-menu', label: 'Items', icon: Package, subItems: [
+        { id: 'items', label: 'Item Details', actionIcon: Plus },
+        { id: 'godowns', label: 'Godown Management' }
+      ]
+    },
+    {
+      id: 'sales-menu', label: 'Sale', icon: FileText, subItems: [
+        { id: 'sales', label: 'Sale Invoices', actionIcon: Plus },
+        { id: 'estimate-quotation', label: 'Estimate/Quotation', actionIcon: Plus },
+        { id: 'proforma-invoice', label: 'Proforma Invoice', actionIcon: Plus },
+        { id: 'payment-in', label: 'Payment-In', actionIcon: Plus },
+        { id: 'sale-order', label: 'Sale Order', actionIcon: Plus },
+        { id: 'delivery-challan', label: 'Delivery Challan', actionIcon: Plus },
+        { id: 'sale-return', label: 'Sale Return/Credit Note', actionIcon: Plus },
+        { id: 'vyapar-pos', label: 'Vyapar POS' }
+      ]
+    },
+    {
+      id: 'purchase-menu', label: 'Purchase & Expense', icon: ShoppingCart, subItems: [
+        { id: 'purchase-bills', label: 'Purchase Bills', actionIcon: Plus },
+        { id: 'payment-out', label: 'Payment-Out', actionIcon: Plus },
+        { id: 'expenses', label: 'Expenses', actionIcon: Plus },
+        { id: 'purchase-order', label: 'Purchase Order', actionIcon: Plus },
+        { id: 'purchase-return', label: 'Purchase Return/ Dr. Note', actionIcon: Plus }
+      ]
+    },
     { id: 'grow', label: 'Grow Your Business', icon: TrendingUp, subItems: [{ id: 'grow-list', label: 'Grow List' }] },
-    { id: 'cash', label: 'Cash & Bank', icon: Landmark, subItems: [{ id: 'cash-list', label: 'Cash List' }] },
+    {
+      id: 'cash', label: 'Cash & Bank', icon: Landmark, subItems: [
+        { id: 'bank-accounts', label: 'Bank Accounts' },
+        { id: 'cash-in-hand', label: 'Cash In Hand' },
+        { id: 'cheques', label: 'Cheques' },
+        { id: 'loan-accounts', label: 'Loan Accounts' }
+      ]
+    },
     { id: 'reports', label: 'Reports', icon: BarChart2, subItems: [{ id: 'reports-list', label: 'Reports List' }] },
     { id: 'sync', label: 'Sync, Share & Backup', icon: RefreshCw, subItems: [{ id: 'sync-list', label: 'Sync List' }] },
     { id: 'other', label: 'Other Products', icon: Grid, subItems: [{ id: 'other-list', label: 'Other List' }] },
@@ -159,7 +208,7 @@ export default function App() {
             title="Sync Server Data"
             id="sync-header-btn"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ₹{loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
 
@@ -172,7 +221,7 @@ export default function App() {
           >
             {getActiveTabIcon()}
             <span className="truncate max-w-[120px]">{getActiveTabLabel()}</span>
-            <ChevronDown className={`w-4 h-4 transition-transform duration-150 ${showMobileDropdown ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`w-4 h-4 transition-transform duration-150 ₹{showMobileDropdown ? 'rotate-180' : ''}`} />
           </button>
 
           {/* MOBILE VIEW DROP-DOWN SELECTOR */}
@@ -200,9 +249,9 @@ export default function App() {
                       <button
                         key={tab.id}
                         onClick={() => handleSelectTab(tab.id)}
-                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold transition-all cursor-pointer ${isActive
-                            ? 'bg-teal-600 text-white'
-                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold transition-all cursor-pointer ₹{isActive
+                          ? 'bg-teal-600 text-white'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                           }`}
                       >
                         <TabIcon className="w-4 h-4" />
@@ -248,13 +297,13 @@ export default function App() {
                     <button
                       key={menu.id}
                       onClick={() => handleSelectTab(menu.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all cursor-pointer ${isActive
-                          ? 'bg-[#212330] text-white font-medium'
-                          : 'text-slate-300 hover:bg-[#212330] hover:text-white'
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all cursor-pointer ₹{isActive
+                        ? 'bg-[#212330] text-white font-medium'
+                        : 'text-slate-300 hover:bg-[#212330] hover:text-white'
                         }`}
                     >
                       <div className="flex items-center gap-3 overflow-hidden">
-                        <MenuIcon className={`w-4 h-4 shrink-0 ${isActive ? 'text-teal-400' : 'text-slate-400'}`} />
+                        <MenuIcon className={`w-4 h-4 shrink-0 ₹{isActive ? 'text-teal-400' : 'text-slate-400'}`} />
                         <span className="truncate">{menu.label}</span>
                       </div>
                     </button>
@@ -269,16 +318,16 @@ export default function App() {
                   <div key={menu.id} className="flex flex-col">
                     <button
                       onClick={() => toggleMenu(menu.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all cursor-pointer ${isChildActive || isOpen
-                          ? 'bg-[#212330] text-white font-medium'
-                          : 'text-slate-300 hover:bg-[#212330] hover:text-white'
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all cursor-pointer ₹{isChildActive || isOpen
+                        ? 'bg-[#212330] text-white font-medium'
+                        : 'text-slate-300 hover:bg-[#212330] hover:text-white'
                         }`}
                     >
                       <div className="flex items-center gap-3 overflow-hidden">
-                        <MenuIcon className={`w-4 h-4 shrink-0 ${(isChildActive || isOpen) ? 'text-white' : 'text-slate-400'}`} />
+                        <MenuIcon className={`w-4 h-4 shrink-0 ₹{(isChildActive || isOpen) ? 'text-white' : 'text-slate-400'}`} />
                         <span className="truncate">{menu.label}</span>
                       </div>
-                      <ChevronRight className={`w-4 h-4 text-slate-500 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+                      <ChevronRight className={`w-4 h-4 text-slate-500 transition-transform ₹{isOpen ? 'rotate-90' : ''}`} />
                     </button>
 
                     <AnimatePresence>
@@ -298,9 +347,9 @@ export default function App() {
                                 <button
                                   key={sub.id}
                                   onClick={() => handleSelectTab(sub.id)}
-                                  className={`w-full flex items-center justify-between pl-10 pr-4 py-2 text-sm transition-all cursor-pointer relative ${isActive
-                                      ? 'text-white font-medium bg-[#212330]/50'
-                                      : 'text-slate-400 hover:bg-[#212330]/50 hover:text-white'
+                                  className={`w-full flex items-center justify-between pl-10 pr-4 py-2 text-sm transition-all cursor-pointer relative ₹{isActive
+                                    ? 'text-white font-medium bg-[#212330]/50'
+                                    : 'text-slate-400 hover:bg-[#212330]/50 hover:text-white'
                                     }`}
                                 >
                                   {isActive && (
@@ -347,7 +396,7 @@ export default function App() {
             {profile && (
               <button
                 onClick={() => handleSelectTab('profile')}
-                className={`w-full flex items-center justify-between p-3.5 border-t border-[#2a2c3d] transition-all cursor-pointer ${activeTab === 'profile' ? 'bg-[#212330] border-slate-600' : 'bg-[#171822] hover:bg-[#212330]'
+                className={`w-full flex items-center justify-between p-3.5 border-t border-[#2a2c3d] transition-all cursor-pointer ₹{activeTab === 'profile' ? 'bg-[#212330] border-slate-600' : 'bg-[#171822] hover:bg-[#212330]'
                   }`}
               >
                 <div className="flex items-center gap-3 overflow-hidden">
@@ -435,13 +484,22 @@ export default function App() {
                     />
                   )}
 
+                  {activeTab === 'loyalty-points' && (
+                    <LoyaltyPointsView />
+                  )}
+
                   {activeTab === 'items' && (
                     <ItemsView
                       items={items}
+                      invoices={invoices}
                       onAddItem={addItem}
                       onUpdateItem={updateItem}
                       onDeleteItem={deleteItem}
                     />
+                  )}
+
+                  {activeTab === 'godowns' && (
+                    <GodownsView />
                   )}
 
                   {activeTab === 'sales' && (
@@ -452,7 +510,50 @@ export default function App() {
                       onCreateInvoice={createSaleInvoice}
                       selectedInvoice={selectedInvoice}
                       onSelectInvoice={setSelectedInvoice}
+                      onAddParty={addParty}
                     />
+                  )}
+
+                  {activeTab === 'estimate-quotation' && (
+                    <GenericSalesView title="Estimate/Quotation" itemType="Estimate" />
+                  )}
+                  {activeTab === 'proforma-invoice' && (
+                    <GenericSalesView title="Proforma Invoice" itemType="Proforma Invoice" />
+                  )}
+                  {activeTab === 'payment-in' && (
+                    <PaymentInView 
+                      parties={parties} 
+                      transactions={transactions} 
+                      onRecordPayment={recordPayment} 
+                    />
+                  )}
+                  {activeTab === 'sale-order' && (
+                    <SaleOrderView onOpenItemSettings={() => handleSelectTab('items')} />
+                  )}
+                  {activeTab === 'delivery-challan' && (
+                    <DeliveryChallanView />
+                  )}
+                  {activeTab === 'sale-return' && (
+                    <CreditNoteView />
+                  )}
+                  {activeTab === 'vyapar-pos' && (
+                    <GenericSalesView title="Vyapar POS" itemType="POS Receipt" />
+                  )}
+
+                  {activeTab === 'purchase-bills' && (
+                    <PurchaseBillsView />
+                  )}
+                  {activeTab === 'payment-out' && (
+                    <PaymentOutView />
+                  )}
+                  {activeTab === 'expenses' && (
+                    <ExpensesView />
+                  )}
+                  {activeTab === 'purchase-order' && (
+                    <PurchaseOrderView />
+                  )}
+                  {activeTab === 'purchase-return' && (
+                    <PurchaseReturnView />
                   )}
 
                   {activeTab === 'transactions' && (
@@ -467,6 +568,39 @@ export default function App() {
                       onUpdateProfile={updateProfile}
                       onBack={() => handleSelectTab('dashboard')}
                     />
+                  )}
+
+                  {activeTab === 'cash-in-hand' && (
+                    <CashInHandView transactions={transactions} />
+                  )}
+
+                  {activeTab === 'bank-accounts' && (
+                    <BankAccountsView />
+                  )}
+
+                  {activeTab === 'cheques' && (
+                    <ChequesView />
+                  )}
+
+                  {activeTab === 'loan-accounts' && (
+                    <LoanAccountsView />
+                  )}
+
+                  {activeTab === 'settings-list' && (
+                    <SettingsView 
+                      loyaltyEnabled={loyaltyEnabled}
+                      onChangeLoyalty={(enabled) => {
+                        setLoyaltyEnabled(enabled);
+                        if (!enabled && activeTab === 'loyalty-points') {
+                          handleSelectTab('dashboard');
+                        }
+                      }} 
+                      onExploreLoyalty={() => handleSelectTab('loyalty-points')} 
+                    />
+                  )}
+
+                  {activeTab === 'reports-list' && (
+                    <ReportsView />
                   )}
                 </motion.div>
               </AnimatePresence>
@@ -484,9 +618,9 @@ export default function App() {
             <button
               key={tab.id}
               onClick={() => handleSelectTab(tab.id)}
-              className={`flex flex-col items-center justify-center gap-1 p-2 rounded-xl text-[10px] font-bold transition-all ${isActive
-                  ? 'text-teal-600'
-                  : 'text-slate-400 hover:text-slate-600'
+              className={`flex flex-col items-center justify-center gap-1 p-2 rounded-xl text-[10px] font-bold transition-all ₹{isActive
+                ? 'text-teal-600'
+                : 'text-slate-400 hover:text-slate-600'
                 }`}
             >
               <TabIcon className="w-5 h-5" />
@@ -496,9 +630,9 @@ export default function App() {
         })}
         <button
           onClick={() => handleSelectTab('transactions')}
-          className={`flex flex-col items-center justify-center gap-1 p-2 rounded-xl text-[10px] font-bold transition-all ${activeTab === 'transactions'
-              ? 'text-teal-600'
-              : 'text-slate-400 hover:text-slate-600'
+          className={`flex flex-col items-center justify-center gap-1 p-2 rounded-xl text-[10px] font-bold transition-all ₹{activeTab === 'transactions'
+            ? 'text-teal-600'
+            : 'text-slate-400 hover:text-slate-600'
             }`}
         >
           <ArrowRightLeft className="w-5 h-5" />

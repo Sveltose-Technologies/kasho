@@ -39,6 +39,16 @@
       "balance": 0,
       "address": "100 Tech Drive, San Jose, CA",
       "createdAt": "2026-06-10T11:00:00.000Z"
+    },
+    {
+      "id": "party_1783513816044",
+      "name": "Ankit",
+      "phone": "9424033787",
+      "email": "ankit@gmail.com",
+      "type": "customer",
+      "balance": -1000,
+      "address": "14 b, New Delhi",
+      "createdAt": "2026-07-08T12:30:16.044Z"
     }
   ],
   "items": [
