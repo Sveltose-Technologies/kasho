@@ -6,7 +6,7 @@
       "phone": "+1 (555) 019-2834",
       "email": "billing@acme.com",
       "type": "customer",
-      "balance": 1420,
+      "balance": 1292,
       "address": "128 Industrial Parkway, Suite A, New York, NY",
       "createdAt": "2026-06-01T10:00:00.000Z"
     },
@@ -214,6 +214,16 @@
       "amount": 19.68,
       "description": "Partial payment received for INV-2026-002",
       "createdAt": "2026-06-22T11:45:00.000Z"
+    },
+    {
+      "id": "t_payment_1784889240978",
+      "type": "payment",
+      "date": "2026-07-24T10:34:00.978Z",
+      "partyId": "p1",
+      "partyName": "Ashish",
+      "amount": 128,
+      "description": "for testing",
+      "createdAt": "2026-07-24T10:34:00.978Z"
     }
   ],
   "profile": {

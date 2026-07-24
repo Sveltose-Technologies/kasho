@@ -524,7 +524,8 @@ export default function App() {
                     <PaymentInView 
                       parties={parties} 
                       transactions={transactions} 
-                      onRecordPayment={recordPayment} 
+                      onRecordPayment={recordPayment}
+                      onAddParty={addParty}
                     />
                   )}
                   {activeTab === 'sale-order' && (

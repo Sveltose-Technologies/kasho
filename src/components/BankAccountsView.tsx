@@ -18,14 +18,22 @@ export default function BankAccountsView() {
   const [displayName, setDisplayName] = useState('');
   const [openingBalance, setOpeningBalance] = useState('');
   const [asOfDate, setAsOfDate] = useState(new Date().toISOString().split('T')[0]);
+  
+  // More fields state
+  const [showMoreFields, setShowMoreFields] = useState(false);
+  const [accountNumber, setAccountNumber] = useState('');
+  const [ifscCode, setIfscCode] = useState('');
+  const [upiId, setUpiId] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [accountHolderName, setAccountHolderName] = useState('');
 
   const handleSaveBank = () => {
     if (!displayName) return;
     const newBank: BankAccount = {
       id: Date.now().toString(),
       displayName,
-      bankName: 'SBI', // Mocking for now as per screenshot
-      accountNumber: '2049503820', // Mocking
+      bankName: bankName || 'SBI', 
+      accountNumber: accountNumber || '2049503820', 
       openingBalance: Number(openingBalance) || 0,
       asOfDate
     };
@@ -33,6 +41,24 @@ export default function BankAccountsView() {
     setViewState('list');
     setDisplayName('');
     setOpeningBalance('');
+    setAccountNumber('');
+    setIfscCode('');
+    setUpiId('');
+    setBankName('');
+    setAccountHolderName('');
+    setShowMoreFields(false);
+  };
+
+  const handleCancelAdd = () => {
+    setViewState(banks.length > 0 ? 'list' : 'onboarding');
+    setDisplayName('');
+    setOpeningBalance('');
+    setAccountNumber('');
+    setIfscCode('');
+    setUpiId('');
+    setBankName('');
+    setAccountHolderName('');
+    setShowMoreFields(false);
   };
 
   const renderOnboarding = () => (
@@ -106,7 +132,7 @@ export default function BankAccountsView() {
     <div className="p-6 h-full flex flex-col bg-white">
       <h3 className="text-lg font-semibold text-slate-800 mb-6">Add Bank Account</h3>
       
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
         <div>
           <label className="text-[13px] font-medium text-slate-600 mb-1 block">Account Display Name <span className="text-red-500">*</span></label>
           <input 
@@ -138,11 +164,74 @@ export default function BankAccountsView() {
             />
           </div>
         </div>
+
+        {showMoreFields && (
+          <>
+            <div>
+              <label className="text-[13px] font-medium text-slate-600 mb-1 block">Account Number</label>
+              <input 
+                type="text" 
+                placeholder="Enter Account Number"
+                value={accountNumber}
+                onChange={(e) => setAccountNumber(e.target.value)}
+                className="w-full px-3 py-2 border border-slate-200 rounded-md outline-none focus:border-blue-500 text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-[13px] font-medium text-slate-600 mb-1 block">IFSC Code</label>
+              <div className="relative">
+                <input 
+                  type="text" 
+                  placeholder="Enter IFSC"
+                  value={ifscCode}
+                  onChange={(e) => setIfscCode(e.target.value)}
+                  className="w-full pl-3 pr-8 py-2 border border-slate-200 rounded-md outline-none focus:border-blue-500 text-sm uppercase"
+                />
+                <Search className="w-4 h-4 text-blue-500 absolute right-3 top-2.5 cursor-pointer" />
+              </div>
+            </div>
+            <div>
+              <label className="text-[13px] font-medium text-slate-600 mb-1 block">UPI ID for QR Code</label>
+              <input 
+                type="text" 
+                placeholder="Enter UPI ID"
+                value={upiId}
+                onChange={(e) => setUpiId(e.target.value)}
+                className="w-full px-3 py-2 border border-slate-200 rounded-md outline-none focus:border-blue-500 text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-[13px] font-medium text-slate-600 mb-1 block">Bank Name</label>
+              <input 
+                type="text" 
+                placeholder="Enter Bank Name"
+                value={bankName}
+                onChange={(e) => setBankName(e.target.value)}
+                className="w-full px-3 py-2 border border-slate-200 rounded-md outline-none focus:border-blue-500 text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-[13px] font-medium text-slate-600 mb-1 block">Account Holder Name</label>
+              <input 
+                type="text" 
+                placeholder="Enter Account Holder Name"
+                value={accountHolderName}
+                onChange={(e) => setAccountHolderName(e.target.value)}
+                className="w-full px-3 py-2 border border-slate-200 rounded-md outline-none focus:border-blue-500 text-sm"
+              />
+            </div>
+          </>
+        )}
       </div>
 
-      <button className="text-blue-500 font-medium text-sm flex items-center gap-1 mb-6 hover:underline w-fit">
-        <Plus className="w-4 h-4" /> Add more fields
-      </button>
+      {!showMoreFields && (
+        <button 
+          onClick={() => setShowMoreFields(true)}
+          className="text-blue-500 font-medium text-sm flex items-center gap-1 mb-6 hover:underline w-fit"
+        >
+          <Plus className="w-4 h-4" /> Add more fields
+        </button>
+      )}
 
       <div className="space-y-4 mb-8">
         <label className="flex items-start gap-2 cursor-pointer">
@@ -169,7 +258,7 @@ export default function BankAccountsView() {
 
       <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-200 mt-8">
         <button 
-          onClick={() => setViewState(banks.length > 0 ? 'list' : 'onboarding')}
+          onClick={handleCancelAdd}
           className="px-6 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors"
         >
           Cancel

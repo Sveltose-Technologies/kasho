@@ -17,14 +17,16 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 import { Party, Transaction } from '../types';
+import AddPartyModal from './AddPartyModal';
 
 interface PaymentInViewProps {
   parties: Party[];
   transactions: Transaction[];
   onRecordPayment: (paymentData: any) => Promise<boolean>;
+  onAddParty: (party: Omit<Party, 'id' | 'createdAt'>) => Promise<boolean>;
 }
 
-export default function PaymentInView({ parties, transactions, onRecordPayment }: PaymentInViewProps) {
+export default function PaymentInView({ parties, transactions, onRecordPayment, onAddParty }: PaymentInViewProps) {
   const [showModal, setShowModal] = useState(false);
   
   // Modal states
@@ -33,6 +35,10 @@ export default function PaymentInView({ parties, transactions, onRecordPayment }
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [paymentTypes, setPaymentTypes] = useState([{ id: 1, type: 'Cash', amount: '', referenceNo: '' }]);
   const [description, setDescription] = useState('');
+  
+  const [showAddPartyModal, setShowAddPartyModal] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
   
   // Filter payments
   const payments = transactions.filter(t => t.type === 'payment');
@@ -53,6 +59,20 @@ export default function PaymentInView({ parties, transactions, onRecordPayment }
     setPaymentTypes(paymentTypes.map(pt => pt.id === id ? { ...pt, [field]: value } : pt));
   };
 
+  const resetForm = () => {
+    setSelectedPartyId('');
+    setReceiptNo('1'); // or increment from current if desired, but user says "empty all details i filled", so we can reset to '1' or let it be '1' initially. 
+    setDate(new Date().toISOString().split('T')[0]);
+    setPaymentTypes([{ id: Date.now(), type: 'Cash', amount: '', referenceNo: '' }]);
+    setDescription('');
+    setImagePreview(null);
+  };
+
+  const handleCloseModal = () => {
+    setShowModal(false);
+    resetForm();
+  };
+
   const handleSave = async () => {
     if (!selectedPartyId || totalPaymentTypeAmount <= 0) return;
     
@@ -67,11 +87,33 @@ export default function PaymentInView({ parties, transactions, onRecordPayment }
 
     if (success) {
       setShowModal(false);
-      // Reset form
-      setSelectedPartyId('');
-      setReceiptNo((Number(receiptNo) + 1).toString());
-      setPaymentTypes([{ id: 1, type: 'Cash', amount: '', referenceNo: '' }]);
-      setDescription('');
+      resetForm();
+    }
+  };
+
+  const handlePartySelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    if (e.target.value === 'ADD_PARTY') {
+      setShowAddPartyModal(true);
+      // keep current selection or clear
+      // setSelectedPartyId(''); // optionally clear
+    } else {
+      setSelectedPartyId(e.target.value);
+    }
+  };
+
+  const handleSaveParty = async (partyData: Omit<Party, 'id' | 'createdAt'>) => {
+    const success = await onAddParty(partyData);
+    if (success) {
+      setShowAddPartyModal(false);
+    }
+    return success;
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const url = URL.createObjectURL(file);
+      setImagePreview(url);
     }
   };
 
@@ -203,7 +245,7 @@ export default function PaymentInView({ parties, transactions, onRecordPayment }
               <h2 className="text-lg font-bold text-slate-800">Payment-In</h2>
               <div className="flex items-center gap-3">
                 <Settings className="w-5 h-5 text-slate-400 cursor-pointer" />
-                <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">
+                <button onClick={handleCloseModal} className="text-slate-400 hover:text-slate-600">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -218,15 +260,15 @@ export default function PaymentInView({ parties, transactions, onRecordPayment }
                       <select 
                         className="w-full text-sm outline-none bg-transparent"
                         value={selectedPartyId}
-                        onChange={e => setSelectedPartyId(e.target.value)}
+                        onChange={handlePartySelect}
                       >
                         <option value="">Select Party</option>
                         {parties.map(p => (
                           <option key={p.id} value={p.id}>{p.name}</option>
                         ))}
+                        <option value="ADD_PARTY" className="text-blue-500 font-medium">+ Add Party</option>
                       </select>
-                      <div className="mt-2 text-xs flex justify-between items-center text-blue-500 font-medium">
-                        <span className="flex items-center gap-1 cursor-pointer"><Plus className="w-3 h-3" /> Add Party</span>
+                      <div className="mt-2 text-xs flex justify-end items-center font-medium">
                         {selectedParty && <span className="text-slate-500 font-normal">Party Balance <span className="text-teal-500 font-bold ml-1">{selectedParty.balance} ↙</span></span>}
                       </div>
                     </div>
@@ -309,9 +351,28 @@ export default function PaymentInView({ parties, transactions, onRecordPayment }
                       className="w-full h-full text-sm outline-none bg-transparent resize-none p-1"
                     />
                   </div>
-                  <button className="flex items-center justify-center w-12 h-12 border-2 border-dashed border-slate-300 rounded-lg text-slate-400 hover:bg-slate-50 transition-colors">
-                    <Camera className="w-5 h-5" />
-                  </button>
+                  <div className="flex items-center gap-4">
+                    <button 
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex items-center justify-center w-12 h-12 border-2 border-dashed border-slate-300 rounded-lg text-slate-400 hover:bg-slate-50 transition-colors overflow-hidden"
+                    >
+                      {imagePreview ? (
+                        <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                      ) : (
+                        <Camera className="w-5 h-5" />
+                      )}
+                    </button>
+                    {imagePreview && (
+                      <button onClick={() => setImagePreview(null)} className="text-xs text-rose-500 hover:underline">Remove</button>
+                    )}
+                    <input 
+                      type="file" 
+                      accept="image/*" 
+                      ref={fileInputRef} 
+                      className="hidden" 
+                      onChange={handleImageChange} 
+                    />
+                  </div>
                 </div>
                 <div className="w-64 pt-6">
                    <div className="flex items-center justify-between text-sm mb-4">
@@ -336,6 +397,15 @@ export default function PaymentInView({ parties, transactions, onRecordPayment }
             </div>
           </div>
         </div>
+      )}
+
+      {/* Add Party Modal */}
+      {showAddPartyModal && (
+        <AddPartyModal
+          isOpen={showAddPartyModal}
+          onClose={() => setShowAddPartyModal(false)}
+          onSave={handleSaveParty}
+        />
       )}
     </div>
   );
