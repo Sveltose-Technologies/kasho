@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   LayoutDashboard,
   Users,
@@ -132,7 +132,7 @@ export default function App() {
     { id: 'sync', label: 'Sync, Share & Backup', icon: RefreshCw, subItems: [{ id: 'sync-list', label: 'Sync List' }] },
     { id: 'other', label: 'Other Products', icon: Grid, subItems: [{ id: 'other-list', label: 'Other List' }] },
     { id: 'utilities', label: 'Utilities', icon: Wrench, subItems: [{ id: 'utilities-list', label: 'Utilities List' }] },
-    { id: 'settings', label: 'Settings', icon: Settings, subItems: [{ id: 'settings-list', label: 'Settings List' }] },
+    { id: 'settings', label: 'Settings', icon: Settings },
     { id: 'plans', label: 'Plans & Pricing', icon: CreditCard, subItems: [{ id: 'plans-list', label: 'Plans List' }] },
   ];
 
@@ -149,6 +149,10 @@ export default function App() {
       setOpenMenu(null);
     } else {
       setOpenMenu(menuId);
+      const menu = menuItems.find(m => m.id === menuId);
+      if (menu && menu.subItems && menu.subItems.length > 0) {
+        handleSelectTab(menu.subItems[0].id);
+      }
     }
   };
 
@@ -162,6 +166,14 @@ export default function App() {
     setSelectedInvoice(null);
     setShowMobileDropdown(false);
   };
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const mainContainer = document.querySelector('main');
+    if (mainContainer) {
+      mainContainer.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [activeTab]);
 
   const getActiveTabLabel = () => {
     return tabs.find(t => t.id === activeTab)?.label || 'Menu';
@@ -296,14 +308,20 @@ export default function App() {
                   return (
                     <button
                       key={menu.id}
-                      onClick={() => handleSelectTab(menu.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all cursor-pointer ₹{isActive
+                      onClick={() => {
+                        setOpenMenu(null);
+                        handleSelectTab(menu.id);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all cursor-pointer relative ${isActive
                         ? 'bg-[#212330] text-white font-medium'
                         : 'text-slate-300 hover:bg-[#212330] hover:text-white'
                         }`}
                     >
+                      {isActive && (
+                        <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-red-500 rounded-r-md"></div>
+                      )}
                       <div className="flex items-center gap-3 overflow-hidden">
-                        <MenuIcon className={`w-4 h-4 shrink-0 ₹{isActive ? 'text-teal-400' : 'text-slate-400'}`} />
+                        <MenuIcon className={`w-4 h-4 shrink-0 ${isActive ? 'text-red-500' : 'text-slate-400'}`} />
                         <span className="truncate">{menu.label}</span>
                       </div>
                     </button>
@@ -318,16 +336,19 @@ export default function App() {
                   <div key={menu.id} className="flex flex-col">
                     <button
                       onClick={() => toggleMenu(menu.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all cursor-pointer ₹{isChildActive || isOpen
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all cursor-pointer relative ${isChildActive || isOpen
                         ? 'bg-[#212330] text-white font-medium'
                         : 'text-slate-300 hover:bg-[#212330] hover:text-white'
                         }`}
                     >
+                      {(isChildActive && !isOpen) && (
+                        <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-red-500 rounded-r-md"></div>
+                      )}
                       <div className="flex items-center gap-3 overflow-hidden">
-                        <MenuIcon className={`w-4 h-4 shrink-0 ₹{(isChildActive || isOpen) ? 'text-white' : 'text-slate-400'}`} />
+                        <MenuIcon className={`w-4 h-4 shrink-0 ${(isChildActive || isOpen) ? 'text-red-500' : 'text-slate-400'}`} />
                         <span className="truncate">{menu.label}</span>
                       </div>
-                      <ChevronRight className={`w-4 h-4 text-slate-500 transition-transform ₹{isOpen ? 'rotate-90' : ''}`} />
+                      <ChevronRight className={`w-4 h-4 ${(isChildActive || isOpen) ? 'text-white' : 'text-slate-500'} transition-transform ${isOpen ? 'rotate-90' : ''}`} />
                     </button>
 
                     <AnimatePresence>
@@ -379,14 +400,14 @@ export default function App() {
                 <span>OFF</span>
               </div>
               <div className="flex items-center gap-1">
-                <div className="w-4 h-4 bg-white rounded flex items-center justify-center text-red-600 font-bold text-[8px]">V</div>
+                <div className="w-4 h-4 bg-white rounded flex items-center justify-center text-red-600 font-bold text-[8px]">K</div>
                 <div className="text-[10px] font-bold text-white/90">Kasho</div>
               </div>
               <div className="font-extrabold text-xl leading-tight mt-1">HERO SALE</div>
               <div className="text-[10px] mt-3 flex items-center justify-between z-10 relative">
                 <div className="flex flex-col">
-                  <span className="font-medium text-white/90">25 Jun 2026</span>
-                  <span className="text-[9px]">12:00 AM - 11:59 PM</span>
+                  <span className="text-[12px] font-large text-white/90">10 August 2026</span>
+                  <span className="text-[11px]">12:00 AM - 11:59 PM</span>
                 </div>
                 <button className="bg-yellow-400 text-black px-3 py-1 rounded-full font-bold text-xs shadow hover:bg-yellow-300">Buy Now</button>
               </div>
@@ -521,9 +542,9 @@ export default function App() {
                     <GenericSalesView title="Proforma Invoice" itemType="Proforma Invoice" />
                   )}
                   {activeTab === 'payment-in' && (
-                    <PaymentInView 
-                      parties={parties} 
-                      transactions={transactions} 
+                    <PaymentInView
+                      parties={parties}
+                      transactions={transactions}
                       onRecordPayment={recordPayment}
                       onAddParty={addParty}
                     />
@@ -587,16 +608,17 @@ export default function App() {
                     <LoanAccountsView />
                   )}
 
-                  {activeTab === 'settings-list' && (
-                    <SettingsView 
+                  {activeTab === 'settings' && (
+                    <SettingsView
                       loyaltyEnabled={loyaltyEnabled}
                       onChangeLoyalty={(enabled) => {
                         setLoyaltyEnabled(enabled);
                         if (!enabled && activeTab === 'loyalty-points') {
                           handleSelectTab('dashboard');
                         }
-                      }} 
-                      onExploreLoyalty={() => handleSelectTab('loyalty-points')} 
+                      }}
+                      onExploreLoyalty={() => handleSelectTab('loyalty-points')}
+                      onClose={() => handleSelectTab('dashboard')}
                     />
                   )}
 

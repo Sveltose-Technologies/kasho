@@ -3,6 +3,7 @@ import { Settings, Plus, ChevronDown, Camera, FileText, Share2, Trash2, Calendar
 import { INDIAN_STATES } from '../constants';
 import AddPartyModal from './AddPartyModal';
 import { useUnits } from '../hooks/useUnits';
+import { useTaxes } from '../hooks/useTaxes';
 
 interface Party {
   id: string;
@@ -56,7 +57,9 @@ export default function AddSaleOrderComponent({
   const [showDescription, setShowDescription] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [documentFile, setDocumentFile] = useState<File | null>(null);
+  const [activeTaxDropdown, setActiveTaxDropdown] = useState<number | null>(null);
   const { units } = useUnits();
+  const { taxGroups } = useTaxes();
 
   const resetForm = () => {
     setPartyId('');
@@ -346,12 +349,40 @@ export default function AddSaleOrderComponent({
                   </td>
                   <td className="py-0 px-0 border-r border-slate-200">
                     <div className="grid grid-cols-2 h-full items-center">
-                      <div className="border-r border-slate-200 h-full flex items-center px-1">
-                        <select className="w-full border-none bg-transparent outline-none text-[11px] appearance-none text-slate-500">
-                          <option>Select</option>
-                          <option>GST@18%</option>
-                        </select>
-                        <ChevronDown className="w-3 h-3 text-slate-800 pointer-events-none -ml-3" />
+                      <div className="border-r border-slate-200 h-full flex items-center px-1 relative">
+                        <div 
+                          className="w-full border-none bg-transparent outline-none text-[11px] cursor-pointer text-slate-500 flex justify-between items-center"
+                          onClick={() => setActiveTaxDropdown(activeTaxDropdown === index ? null : index)}
+                        >
+                          <span className="truncate">{row.tax === 'NONE' ? 'Select' : row.tax}</span>
+                          <ChevronDown className="w-3 h-3 text-slate-800" />
+                        </div>
+                        
+                        {activeTaxDropdown === index && (
+                          <div className="absolute top-8 left-0 w-32 bg-white border border-slate-200 shadow-lg rounded-md z-50 max-h-48 overflow-y-auto">
+                            <div 
+                              className="p-2 hover:bg-slate-50 cursor-pointer text-xs border-b border-slate-50"
+                              onClick={() => {
+                                handleRowChange(index, 'tax', 'NONE');
+                                setActiveTaxDropdown(null);
+                              }}
+                            >
+                              NONE
+                            </div>
+                            {taxGroups.map(group => (
+                              <div 
+                                key={group.name}
+                                className="p-2 hover:bg-slate-50 cursor-pointer text-xs border-b border-slate-50"
+                                onClick={() => {
+                                  handleRowChange(index, 'tax', group.name);
+                                  setActiveTaxDropdown(null);
+                                }}
+                              >
+                                {group.name}
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                       <input type="text" className="w-full h-full border-none bg-transparent outline-none text-right px-2" disabled value="" />
                     </div>

@@ -19,7 +19,7 @@ import {
   BarChart2
 } from 'lucide-react';
 import { SalesInvoice, Party, Item, SalesInvoiceItem } from '../types';
-import AddSaleComponent from './AddSaleComponent';
+import AddSaleTabsContainer from './AddSaleTabsContainer';
 
 interface SalesViewProps {
   invoices: SalesInvoice[];
@@ -314,7 +314,7 @@ export default function SalesView({
           </div>
         </div>
       ) : showCreator ? (
-        <AddSaleComponent
+        <AddSaleTabsContainer
           onClose={() => setShowCreator(false)}
           parties={parties}
           items={items}

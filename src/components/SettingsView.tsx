@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Search, ChevronDown, CheckSquare, Square, FileText, Smartphone, Calculator, Plus, X, Settings as SettingsIcon, Image as ImageIcon, Circle, CheckCircle2, Edit3 } from 'lucide-react';
+import { Search, ChevronDown, CheckSquare, Square, FileText, Smartphone, Calculator, Plus, X, Settings as SettingsIcon, Image as ImageIcon, Circle, CheckCircle2, Edit3, Check, Trash2 } from 'lucide-react';
+import { useTaxes } from '../hooks/useTaxes';
 
 const SETTINGS_TABS = [
   'GENERAL',
@@ -18,10 +19,11 @@ interface SettingsViewProps {
   loyaltyEnabled?: boolean;
   onChangeLoyalty?: (enabled: boolean) => void;
   onExploreLoyalty?: () => void;
+  onClose?: () => void;
 }
 
-export default function SettingsView({ loyaltyEnabled = false, onChangeLoyalty, onExploreLoyalty }: SettingsViewProps = {}) {
-  const [activeTab, setActiveTab] = useState('TRANSACTION');
+export default function SettingsView({ loyaltyEnabled = false, onChangeLoyalty, onExploreLoyalty, onClose }: SettingsViewProps = {}) {
+  const [activeTab, setActiveTab] = useState('GENERAL');
 
   // Modal states
   const [showPasscodeModal, setShowPasscodeModal] = useState(false);
@@ -136,6 +138,29 @@ export default function SettingsView({ loyaltyEnabled = false, onChangeLoyalty, 
   const [msgDeliveryChallan, setMsgDeliveryChallan] = useState(false);
   const [msgCancelledInvoice, setMsgCancelledInvoice] = useState(true);
 
+  // Taxes List State
+  const [showTaxList, setShowTaxList] = useState(false);
+  const [showAddTaxRateModal, setShowAddTaxRateModal] = useState(false);
+  const [editingTaxRateIndex, setEditingTaxRateIndex] = useState<number | null>(null);
+  const [showAddTaxGroupModal, setShowAddTaxGroupModal] = useState(false);
+  const [editingTaxGroupIndex, setEditingTaxGroupIndex] = useState<number | null>(null);
+  const [newGroupName, setNewGroupName] = useState('');
+  const [selectedGroupTaxes, setSelectedGroupTaxes] = useState<string[]>([]);
+  const [newTaxName, setNewTaxName] = useState('');
+  const [newTaxRate, setNewTaxRate] = useState('');
+  const [newTaxType, setNewTaxType] = useState('Other');
+  const [deleteConfirm, setDeleteConfirm] = useState<{ type: 'rate' | 'group', index: number } | null>(null);
+
+  // Global Tax State
+  const { taxRates: taxRatesList, setTaxRates: setTaxRatesList, taxGroups: taxGroupList, setTaxGroups: setTaxGroupList } = useTaxes();
+
+  // Toast State
+  const [toast, setToast] = useState<{ message: string, type: 'success' | 'error' } | null>(null);
+  const showToastMessage = (message: string, type: 'success' | 'error') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
+  };
+
   const Checkbox = ({ label, checked, onChange, info, badge }: { label: string | React.ReactNode, checked: boolean, onChange: (c: boolean) => void, info?: boolean, badge?: string }) => (
     <label className="flex items-center gap-2 cursor-pointer group mt-3 text-[13px] text-slate-700 font-medium w-fit">
       <div className="relative flex items-center justify-center shrink-0" onClick={(e) => { e.preventDefault(); onChange(!checked); }}>
@@ -169,47 +194,49 @@ export default function SettingsView({ loyaltyEnabled = false, onChangeLoyalty, 
   );
 
   return (
-    <div className="flex flex-col h-[calc(100vh-theme(spacing.20))] md:h-[calc(100vh-theme(spacing.2))] -mx-4 -mt-4 md:-mx-8 md:-mt-8 bg-slate-50 overflow-hidden" id="settings-view-container">
+    <div className="fixed inset-0 z-[100] flex bg-slate-50 overflow-hidden font-sans" id="settings-view-container">
 
-      {/* Top Header */}
-      <div className="bg-[#171822] text-white flex items-center px-4 py-2.5 shrink-0 border-b border-[#2a2c3d]">
-        <h2 className="text-[15px] font-semibold">Settings</h2>
-        <div className="ml-auto flex items-center bg-[#212330] rounded-md px-2 py-1.5 border border-[#2a2c3d] w-64">
-          <Search className="w-4 h-4 text-slate-400 mr-2 shrink-0" />
-          <input
-            type="text"
-            placeholder="Search Settings"
-            className="bg-transparent border-none outline-none text-xs w-full text-slate-300 placeholder-slate-500"
-          />
+      {/* Left Sidebar Menu (Black) */}
+      <div className="w-[260px] bg-[#171822] text-white flex flex-col shrink-0 border-r border-slate-800">
+        <div className="px-5 py-4 shrink-0 flex items-center justify-between">
+          <h2 className="text-[17px] font-semibold text-white">Settings</h2>
+          <Search className="w-4 h-4 text-slate-400 cursor-pointer" />
         </div>
-      </div>
-
-      <div className="flex flex-1 overflow-hidden">
-        {/* Left Sidebar Menu */}
-        <div className="w-64 bg-white flex flex-col shrink-0 overflow-y-auto border-r border-slate-200">
+        
+        <div className="flex-1 overflow-y-auto scrollbar-hide py-2">
           {SETTINGS_TABS.map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`w-full text-left px-5 py-3 text-[12px] font-bold tracking-wide transition-all ${activeTab === tab
-                ? 'bg-slate-100/50 text-slate-900 border-l-4 border-blue-600'
-                : 'text-slate-500 hover:bg-slate-50 border-l-4 border-transparent'
+              className={`w-full text-left px-5 py-3.5 text-[11px] font-bold tracking-wider transition-all ${activeTab === tab
+                ? 'bg-white text-[#171822]'
+                : 'text-slate-300 hover:bg-slate-800/50'
                 }`}
             >
               {tab}
             </button>
           ))}
         </div>
+      </div>
 
-        {/* Right Content Area */}
-        <div className="flex-1 bg-white overflow-y-auto p-8 relative">
+      {/* Right Content Area */}
+      <div className="flex-1 bg-white overflow-y-auto relative p-8 pt-10">
+        {/* Close Button */}
+        <div className="absolute top-6 right-6 z-10">
+          <button 
+            onClick={() => onClose && onClose()}
+            className="w-7 h-7 bg-slate-300 hover:bg-slate-400 rounded-full flex items-center justify-center text-slate-600 transition-colors cursor-pointer shadow-sm"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
           {activeTab === 'GENERAL' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-x-12 gap-y-10 max-w-6xl">
               {/* Application Column */}
               <div>
                 <h3 className="text-sm font-bold text-slate-800 mb-4 pb-2 border-b border-slate-200">Application</h3>
-                <Checkbox label="Enable Passcode" checked={enablePasscode} onChange={(c) => { setEnablePasscode(c); if(c) setShowPasscodeModal(true); }} info />
+                <Checkbox label="Enable Passcode" checked={enablePasscode} onChange={(c) => { setEnablePasscode(c); if (c) setShowPasscodeModal(true); }} info />
                 <div className="mt-5 mb-4">
                   <div className="flex items-center gap-4 text-[13px] text-slate-700 font-medium">
                     <span className="w-32">Business Currency</span>
@@ -267,7 +294,7 @@ export default function SettingsView({ loyaltyEnabled = false, onChangeLoyalty, 
                     <Plus className="w-3 h-3" /> Add Firm
                   </button>
                 </div>
-                <div 
+                <div
                   className="p-3 border border-slate-200 rounded-lg flex items-center justify-between bg-slate-50/50 mb-10 cursor-pointer hover:border-slate-300 transition-colors"
                   onClick={() => setShowEditFirmModal(true)}
                 >
@@ -681,21 +708,111 @@ export default function SettingsView({ loyaltyEnabled = false, onChangeLoyalty, 
           )}
 
           {activeTab === 'TAXES & GST' && (
-            <div className="max-w-4xl">
-              <h3 className="text-sm font-bold text-slate-800 mb-4 pb-2 border-b border-slate-200">GST Settings</h3>
-
-              <div className="space-y-4">
-                <Checkbox label="Enable GST" checked={gstEnableGST} onChange={setGstEnableGST} info />
-                <Checkbox label="Enable HSN/SAC Code" checked={gstEnableHSN} onChange={setGstEnableHSN} info />
-                <Checkbox label="Additional Cess On Item" checked={gstAdditionalCess} onChange={setGstAdditionalCess} info />
-                <Checkbox label="Reverse Charge" checked={gstReverseCharge} onChange={setGstReverseCharge} info />
-                <Checkbox label="Enable Place of Supply" checked={gstEnablePlaceOfSupply} onChange={setGstEnablePlaceOfSupply} info />
-                <Checkbox label="Composite Scheme" checked={gstCompositeScheme} onChange={setGstCompositeScheme} info />
-                <Checkbox label="Enable TCS" checked={gstEnableTCS} onChange={setGstEnableTCS} info />
-                <Checkbox label="Enable TDS" checked={gstEnableTDS} onChange={setGstEnableTDS} info />
+            <div className={`grid gap-12 ${showTaxList ? 'grid-cols-1 lg:grid-cols-3 max-w-6xl' : 'max-w-4xl'}`}>
+              <div className="flex flex-col">
+                <h3 className="text-sm font-bold text-slate-800 mb-4 pb-2 border-b border-slate-200">GST Settings</h3>
+                <div className="space-y-4">
+                  <Checkbox label="Enable GST" checked={gstEnableGST} onChange={setGstEnableGST} info />
+                  <Checkbox label="Enable HSN/SAC Code" checked={gstEnableHSN} onChange={setGstEnableHSN} info />
+                  <Checkbox label="Additional Cess On Item" checked={gstAdditionalCess} onChange={setGstAdditionalCess} info />
+                  <Checkbox label="Reverse Charge" checked={gstReverseCharge} onChange={setGstReverseCharge} info />
+                  <Checkbox label="Enable Place of Supply" checked={gstEnablePlaceOfSupply} onChange={setGstEnablePlaceOfSupply} info />
+                  <Checkbox label="Composite Scheme" checked={gstCompositeScheme} onChange={setGstCompositeScheme} info />
+                  <Checkbox label="Enable TCS" checked={gstEnableTCS} onChange={setGstEnableTCS} info />
+                  <Checkbox label="Enable TDS" checked={gstEnableTDS} onChange={setGstEnableTDS} info />
+                </div>
+                {!showTaxList && (
+                  <div className="mt-6 text-[13px] font-bold text-blue-500 cursor-pointer w-fit hover:underline" onClick={() => setShowTaxList(true)}>Tax List &gt;</div>
+                )}
               </div>
 
-              <div className="mt-6 text-[13px] font-bold text-blue-500 cursor-pointer w-fit">Tax List &gt;</div>
+              {showTaxList && (
+                <>
+                  <div className="flex flex-col border-l border-slate-200 pl-8 lg:-ml-6">
+                    <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-200">
+                      <h3 className="text-sm font-bold text-slate-800">Tax Rates</h3>
+                      <button onClick={() => {
+                        setEditingTaxRateIndex(null);
+                        setNewTaxName('');
+                        setNewTaxRate('');
+                        setNewTaxType('Other');
+                        setShowAddTaxRateModal(true);
+                      }} className="p-1 hover:bg-slate-100 rounded-full cursor-pointer text-slate-500 border border-slate-200 shadow-sm">
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="flex flex-col gap-2 overflow-y-auto max-h-[600px] pr-2 scrollbar-hide">
+                      {taxRatesList.map((tax, i) => (
+                        <div key={i} className="flex items-center justify-between text-sm py-2 border-b border-slate-100 last:border-0 group">
+                          <span className="text-slate-600 font-medium">{tax.name}</span>
+                          <div className="flex items-center gap-3">
+                            <span className="text-slate-700 font-medium">{tax.rate}</span>
+                            <div className="flex items-center gap-2">
+                              <Edit3
+                                className="w-3.5 h-3.5 text-slate-400 hover:text-blue-500 cursor-pointer"
+                                onClick={() => {
+                                  setEditingTaxRateIndex(i);
+                                  setNewTaxName(tax.name);
+                                  setNewTaxRate(tax.rate.toString());
+                                  setNewTaxType(tax.type);
+                                  setShowAddTaxRateModal(true);
+                                }}
+                              />
+                              <Trash2
+                                className="w-3.5 h-3.5 text-slate-400 hover:text-red-500 cursor-pointer"
+                                onClick={() => {
+                                  setDeleteConfirm({ type: 'rate', index: i });
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col border-l border-slate-200 pl-8 lg:-ml-6">
+                    <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-200">
+                      <h3 className="text-sm font-bold text-slate-800">Tax Group</h3>
+                      <button onClick={() => {
+                        setEditingTaxGroupIndex(null);
+                        setNewGroupName('');
+                        setSelectedGroupTaxes([]);
+                        setShowAddTaxGroupModal(true);
+                      }} className="p-1 hover:bg-slate-100 rounded-full cursor-pointer text-slate-500 border border-slate-200 shadow-sm">
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="flex flex-col gap-2 overflow-y-auto max-h-[600px] pr-2 scrollbar-hide">
+                      {taxGroupList.map((group, i) => (
+                        <div key={i} className="flex items-start justify-between text-sm py-2 border-b border-slate-100 last:border-0 group">
+                          <div className="flex flex-col">
+                            <span className="text-slate-700 font-medium">{group.name}</span>
+                            <span className="text-[10px] text-slate-500 font-medium mt-0.5">{group.details}</span>
+                          </div>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Edit3
+                              className="w-3.5 h-3.5 text-slate-400 hover:text-blue-500 cursor-pointer"
+                              onClick={() => {
+                                setEditingTaxGroupIndex(i);
+                                setNewGroupName(group.name);
+                                setSelectedGroupTaxes(group.details.split(' ').filter(Boolean));
+                                setShowAddTaxGroupModal(true);
+                              }}
+                            />
+                            <Trash2
+                              className="w-3.5 h-3.5 text-slate-400 hover:text-red-500 cursor-pointer"
+                              onClick={() => {
+                                setDeleteConfirm({ type: 'group', index: i });
+                              }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           )}
 
@@ -992,17 +1109,17 @@ export default function SettingsView({ loyaltyEnabled = false, onChangeLoyalty, 
 
               <div>
                 <h3 className="text-sm font-bold text-slate-800 mb-4 pb-2 border-b border-slate-200">Enable Loyalty Point</h3>
-                <Checkbox 
-                  label="Enable Loyalty Point" 
-                  checked={loyaltyEnabled} 
+                <Checkbox
+                  label="Enable Loyalty Point"
+                  checked={loyaltyEnabled}
                   onChange={(c) => {
                     onChangeLoyalty?.(c);
-                    if(c) {
+                    if (c) {
                       setShowLoyaltyModal(true);
                     }
-                  }} 
-                  info 
-                  badge="New" 
+                  }}
+                  info
+                  badge="New"
                 />
               </div>
             </div>
@@ -1015,229 +1132,458 @@ export default function SettingsView({ loyaltyEnabled = false, onChangeLoyalty, 
             </div>
           )}
 
-      {showLoyaltyModal && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-lg shadow-xl w-[450px] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="px-6 py-4 flex items-center justify-between border-b border-slate-100">
-              <h3 className="font-bold text-slate-800 text-lg">Enabled Loyalty Points</h3>
-              <button onClick={() => setShowLoyaltyModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-6 text-center">
-              <p className="text-slate-600 font-medium text-[15px] mb-8 text-left leading-relaxed">
-                Hurray! You've enabled loyalty points for your business. Let's get you started.
-              </p>
-              <div className="flex justify-center gap-4">
-                <button 
-                  onClick={() => setShowLoyaltyModal(false)} 
-                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-6 py-1.5 rounded-full text-[13px] font-bold transition-colors cursor-pointer"
-                >
-                  Explore Later
-                </button>
-                <button 
-                  onClick={() => {
-                    setShowLoyaltyModal(false);
-                    onExploreLoyalty?.();
-                  }} 
-                  className="bg-red-600 hover:bg-red-700 text-white px-6 py-1.5 rounded-full text-[13px] font-bold shadow-sm transition-colors cursor-pointer"
-                >
-                  Explore Now
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showPasscodeModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded shadow-xl w-[400px] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="bg-[#e4ebf5] px-4 py-3 flex items-center justify-between border-b border-slate-200">
-              <h3 className="font-semibold text-slate-800 text-[13px]">Setup Pass Code</h3>
-              <button onClick={() => setShowPasscodeModal(false)} className="text-slate-500 hover:text-slate-700 cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-8 pb-6 flex flex-col items-center">
-              <div className="w-full flex justify-between items-center mb-6">
-                <label className="text-[11px] text-slate-700 font-medium w-1/3">New Passcode</label>
-                <div className="flex gap-3 flex-1 justify-end">
-                  {[...Array(4)].map((_, i) => (
-                    <input 
-                      key={`new-${i}`} 
-                      type="password" 
-                      maxLength={1} 
-                      className="w-10 h-10 border border-slate-300 rounded text-center text-lg outline-none focus:border-blue-500 bg-white"
-                      onChange={(e) => {
-                        if (e.target.value.length === 1) {
-                          const next = e.target.nextElementSibling as HTMLInputElement | null;
-                          if (next) next.focus();
-                        }
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Backspace' && !e.currentTarget.value) {
-                          const prev = e.currentTarget.previousElementSibling as HTMLInputElement | null;
-                          if (prev) prev.focus();
-                        }
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div className="w-full flex justify-between items-center mb-8">
-                <label className="text-[11px] text-slate-700 font-medium w-1/3">Confirm Passcode</label>
-                <div className="flex gap-3 flex-1 justify-end">
-                  {[...Array(4)].map((_, i) => (
-                    <input 
-                      key={`confirm-${i}`} 
-                      type="password" 
-                      maxLength={1} 
-                      className="w-10 h-10 border border-slate-300 rounded text-center text-lg outline-none focus:border-blue-500 bg-white"
-                      onChange={(e) => {
-                        if (e.target.value.length === 1) {
-                          const next = e.target.nextElementSibling as HTMLInputElement | null;
-                          if (next) next.focus();
-                        }
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Backspace' && !e.currentTarget.value) {
-                          const prev = e.currentTarget.previousElementSibling as HTMLInputElement | null;
-                          if (prev) prev.focus();
-                        }
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div className="w-full flex justify-end">
-                <button onClick={() => setShowPasscodeModal(false)} className="bg-blue-500 hover:bg-blue-600 text-white px-8 py-2 rounded text-[11px] font-bold uppercase tracking-wider cursor-pointer">
-                  Save
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showEditFirmModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-lg shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150 max-h-[90vh]">
-            <div className="px-6 py-4 flex items-center justify-between shrink-0">
-              <h3 className="font-bold text-slate-800 text-base">Edit Firm</h3>
-              <button onClick={() => setShowEditFirmModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            
-            <div className="flex-1 overflow-y-auto p-6 pt-2">
-              <div className="flex gap-8">
-                <div className="w-32 shrink-0">
-                  <label className="w-24 h-24 border-2 border-dashed border-slate-200 rounded-lg flex flex-col items-center justify-center text-slate-400 cursor-pointer hover:bg-slate-50 mx-auto">
-                    <input type="file" accept="image/*" className="hidden" />
-                    <span className="text-[11px] font-semibold text-center mt-1">Add<br/>Logo</span>
-                  </label>
-                </div>
-                
-                <div className="flex-1 space-y-5">
-                  <div className="relative">
-                    <label className="text-[10px] font-semibold text-blue-500 absolute -top-2 left-2 bg-white px-1">Business Name <span className="text-red-500">*</span></label>
-                    <input type="text" defaultValue="jewellery" className="w-full border-2 border-blue-500 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none" />
-                  </div>
-                  
-                  <div className="relative">
-                    <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">GSTIN</label>
-                    <input type="text" className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-blue-500" />
-                    <div className="w-3.5 h-3.5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] font-bold absolute right-3 top-2.5">i</div>
-                  </div>
-                  
-                  <div className="relative">
-                    <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">Phone No.</label>
-                    <input type="text" defaultValue="9201041255" className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-blue-500" />
-                    <div className="text-[9px] text-slate-400 text-right mt-0.5">10/30</div>
-                  </div>
-                  
-                  <div className="relative">
-                    <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">Email ID</label>
-                    <input type="email" className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-blue-500" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6">
-                {!showMoreInfo ? (
-                  <button onClick={() => setShowMoreInfo(true)} className="flex items-center gap-1.5 text-blue-500 text-[13px] font-bold cursor-pointer hover:text-blue-600">
-                    <Plus className="w-4 h-4 bg-blue-500 text-white rounded-full p-0.5" /> More Information
+          {showLoyaltyModal && (
+            <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+              <div className="bg-white rounded-lg shadow-xl w-[450px] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                <div className="px-6 py-4 flex items-center justify-between border-b border-slate-100">
+                  <h3 className="font-bold text-slate-800 text-lg">Enabled Loyalty Points</h3>
+                  <button onClick={() => setShowLoyaltyModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+                    <X className="w-5 h-5" />
                   </button>
-                ) : (
-                  <div className="border border-blue-200 rounded-full px-4 py-1.5 text-[12px] font-bold text-blue-500 inline-block bg-blue-50">
-                    Business Details
+                </div>
+                <div className="p-6 text-center">
+                  <p className="text-slate-600 font-medium text-[15px] mb-8 text-left leading-relaxed">
+                    Hurray! You've enabled loyalty points for your business. Let's get you started.
+                  </p>
+                  <div className="flex justify-center gap-4">
+                    <button
+                      onClick={() => setShowLoyaltyModal(false)}
+                      className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-6 py-1.5 rounded-full text-[13px] font-bold transition-colors cursor-pointer"
+                    >
+                      Explore Later
+                    </button>
+                    <button
+                      onClick={() => {
+                        setShowLoyaltyModal(false);
+                        onExploreLoyalty?.();
+                      }}
+                      className="bg-red-600 hover:bg-red-700 text-white px-6 py-1.5 rounded-full text-[13px] font-bold shadow-sm transition-colors cursor-pointer"
+                    >
+                      Explore Now
+                    </button>
                   </div>
-                )}
+                </div>
               </div>
+            </div>
+          )}
 
-              {showMoreInfo && (
-                <div className="mt-6 grid grid-cols-2 gap-6 items-start animate-in fade-in slide-in-from-top-2 duration-200">
-                  <div className="space-y-5">
-                    <div className="relative h-24">
-                      <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">Business Address</label>
-                      <textarea className="w-full h-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-blue-500 resize-none"></textarea>
-                    </div>
-                    
-                    <div className="relative">
-                      <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">Pincode</label>
-                      <input type="text" className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-blue-500" />
-                    </div>
-                    
-                    <div className="relative">
-                      <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">State</label>
-                      <select className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none appearance-none focus:border-blue-500 bg-transparent">
-                        <option>None</option>
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
-                    </div>
-                    
-                    <div className="relative">
-                      <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">Business Description</label>
-                      <textarea className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-blue-500 resize-none h-16"></textarea>
-                      <div className="text-[9px] text-slate-400 text-right mt-0.5">0/100</div>
+          {showPasscodeModal && (
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+              <div className="bg-white rounded shadow-xl w-[400px] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                <div className="bg-[#e4ebf5] px-4 py-3 flex items-center justify-between border-b border-slate-200">
+                  <h3 className="font-semibold text-slate-800 text-[13px]">Setup Pass Code</h3>
+                  <button onClick={() => setShowPasscodeModal(false)} className="text-slate-500 hover:text-slate-700 cursor-pointer">
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="p-8 pb-6 flex flex-col items-center">
+                  <div className="w-full flex justify-between items-center mb-6">
+                    <label className="text-[11px] text-slate-700 font-medium w-1/3">New Passcode</label>
+                    <div className="flex gap-3 flex-1 justify-end">
+                      {[...Array(4)].map((_, i) => (
+                        <input
+                          key={`new-${i}`}
+                          type="password"
+                          maxLength={1}
+                          className="w-10 h-10 border border-slate-300 rounded text-center text-lg outline-none focus:border-blue-500 bg-white"
+                          onChange={(e) => {
+                            if (e.target.value.length === 1) {
+                              const next = e.target.nextElementSibling as HTMLInputElement | null;
+                              if (next) next.focus();
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Backspace' && !e.currentTarget.value) {
+                              const prev = e.currentTarget.previousElementSibling as HTMLInputElement | null;
+                              if (prev) prev.focus();
+                            }
+                          }}
+                        />
+                      ))}
                     </div>
                   </div>
-                  
-                  <div className="space-y-5">
-                    <div className="relative">
-                      <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">Business Type</label>
-                      <select className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none appearance-none focus:border-blue-500 bg-transparent">
-                        <option>None</option>
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                  <div className="w-full flex justify-between items-center mb-8">
+                    <label className="text-[11px] text-slate-700 font-medium w-1/3">Confirm Passcode</label>
+                    <div className="flex gap-3 flex-1 justify-end">
+                      {[...Array(4)].map((_, i) => (
+                        <input
+                          key={`confirm-${i}`}
+                          type="password"
+                          maxLength={1}
+                          className="w-10 h-10 border border-slate-300 rounded text-center text-lg outline-none focus:border-blue-500 bg-white"
+                          onChange={(e) => {
+                            if (e.target.value.length === 1) {
+                              const next = e.target.nextElementSibling as HTMLInputElement | null;
+                              if (next) next.focus();
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Backspace' && !e.currentTarget.value) {
+                              const prev = e.currentTarget.previousElementSibling as HTMLInputElement | null;
+                              if (prev) prev.focus();
+                            }
+                          }}
+                        />
+                      ))}
                     </div>
-                    
-                    <div className="relative">
-                      <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">Business Category</label>
-                      <input type="text" className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-blue-500" />
+                  </div>
+                  <div className="w-full flex justify-end">
+                    <button onClick={() => setShowPasscodeModal(false)} className="bg-blue-500 hover:bg-blue-600 text-white px-8 py-2 rounded text-[11px] font-bold uppercase tracking-wider cursor-pointer">
+                      Save
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {showEditFirmModal && (
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+              <div className="bg-white rounded-lg shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150 max-h-[90vh]">
+                <div className="px-6 py-4 flex items-center justify-between shrink-0">
+                  <h3 className="font-bold text-slate-800 text-base">Edit Firm</h3>
+                  <button onClick={() => setShowEditFirmModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-6 pt-2">
+                  <div className="flex gap-8">
+                    <div className="w-32 shrink-0">
+                      <label className="w-24 h-24 border-2 border-dashed border-slate-200 rounded-lg flex flex-col items-center justify-center text-slate-400 cursor-pointer hover:bg-slate-50 mx-auto">
+                        <input type="file" accept="image/*" className="hidden" />
+                        <span className="text-[11px] font-semibold text-center mt-1">Add<br />Logo</span>
+                      </label>
                     </div>
-                    
-                    <div className="mt-8 pt-4">
-                      <div className="w-full h-[106px] border-2 border-dashed border-slate-200 rounded-lg flex flex-col items-center justify-center text-slate-300 cursor-pointer hover:bg-slate-50">
-                        <span className="text-[11px] font-semibold">Add Signature</span>
+
+                    <div className="flex-1 space-y-5">
+                      <div className="relative">
+                        <label className="text-[10px] font-semibold text-blue-500 absolute -top-2 left-2 bg-white px-1">Business Name <span className="text-red-500">*</span></label>
+                        <input type="text" defaultValue="jewellery" className="w-full border-2 border-blue-500 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none" />
+                      </div>
+
+                      <div className="relative">
+                        <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">GSTIN</label>
+                        <input type="text" className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-blue-500" />
+                        <div className="w-3.5 h-3.5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] font-bold absolute right-3 top-2.5">i</div>
+                      </div>
+
+                      <div className="relative">
+                        <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">Phone No.</label>
+                        <input type="text" defaultValue="9201041255" className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-blue-500" />
+                        <div className="text-[9px] text-slate-400 text-right mt-0.5">10/30</div>
+                      </div>
+
+                      <div className="relative">
+                        <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">Email ID</label>
+                        <input type="email" className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-blue-500" />
                       </div>
                     </div>
                   </div>
+
+                  <div className="mt-6">
+                    {!showMoreInfo ? (
+                      <button onClick={() => setShowMoreInfo(true)} className="flex items-center gap-1.5 text-blue-500 text-[13px] font-bold cursor-pointer hover:text-blue-600">
+                        <Plus className="w-4 h-4 bg-blue-500 text-white rounded-full p-0.5" /> More Information
+                      </button>
+                    ) : (
+                      <div className="border border-blue-200 rounded-full px-4 py-1.5 text-[12px] font-bold text-blue-500 inline-block bg-blue-50">
+                        Business Details
+                      </div>
+                    )}
+                  </div>
+
+                  {showMoreInfo && (
+                    <div className="mt-6 grid grid-cols-2 gap-6 items-start animate-in fade-in slide-in-from-top-2 duration-200">
+                      <div className="space-y-5">
+                        <div className="relative h-24">
+                          <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">Business Address</label>
+                          <textarea className="w-full h-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-blue-500 resize-none"></textarea>
+                        </div>
+
+                        <div className="relative">
+                          <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">Pincode</label>
+                          <input type="text" className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-blue-500" />
+                        </div>
+
+                        <div className="relative">
+                          <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">State</label>
+                          <select className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none appearance-none focus:border-blue-500 bg-transparent">
+                            <option>None</option>
+                          </select>
+                          <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                        </div>
+
+                        <div className="relative">
+                          <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">Business Description</label>
+                          <textarea className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-blue-500 resize-none h-16"></textarea>
+                          <div className="text-[9px] text-slate-400 text-right mt-0.5">0/100</div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-5">
+                        <div className="relative">
+                          <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">Business Type</label>
+                          <select className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none appearance-none focus:border-blue-500 bg-transparent">
+                            <option>None</option>
+                          </select>
+                          <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                        </div>
+
+                        <div className="relative">
+                          <label className="text-[10px] font-semibold text-slate-400 absolute -top-2 left-2 bg-white px-1">Business Category</label>
+                          <input type="text" className="w-full border border-slate-300 rounded px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-blue-500" />
+                        </div>
+
+                        <div className="mt-8 pt-4">
+                          <div className="w-full h-[106px] border-2 border-dashed border-slate-200 rounded-lg flex flex-col items-center justify-center text-slate-300 cursor-pointer hover:bg-slate-50">
+                            <span className="text-[11px] font-semibold">Add Signature</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
+
+                <div className="px-6 py-4 flex justify-end shrink-0">
+                  <button onClick={() => setShowEditFirmModal(false)} className="bg-blue-500 hover:bg-blue-600 text-white px-8 py-2 rounded text-[13px] font-bold shadow-sm transition-colors cursor-pointer">
+                    Save
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+      {showAddTaxRateModal && (
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 shadow-2xl backdrop-blur-sm">
+          <div className="bg-white rounded-lg shadow-2xl w-[320px] overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50/50">
+              <h2 className="text-sm font-bold text-slate-800">{editingTaxRateIndex !== null ? 'Edit Tax Rate' : 'Add Tax Rate'}</h2>
+              <button onClick={() => setShowAddTaxRateModal(false)} className="p-1 hover:bg-slate-200 rounded-full text-slate-400 hover:text-slate-600 transition-colors cursor-pointer bg-white border border-slate-200">
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
 
-            <div className="px-6 py-4 flex justify-end shrink-0">
-              <button onClick={() => setShowEditFirmModal(false)} className="bg-blue-500 hover:bg-blue-600 text-white px-8 py-2 rounded text-[13px] font-bold shadow-sm transition-colors cursor-pointer">
-                Save
+            <div className="p-5 space-y-4">
+              <input
+                type="text"
+                placeholder="Tax Name"
+                className="w-full border border-slate-200 rounded px-3 py-2 text-sm outline-none focus:border-blue-500 font-medium text-slate-700"
+                value={newTaxName}
+                onChange={(e) => setNewTaxName(e.target.value)}
+              />
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  placeholder="Rate"
+                  className="w-full border border-slate-200 rounded px-3 py-2 text-sm outline-none focus:border-blue-500 font-medium text-slate-700"
+                  value={newTaxRate}
+                  onChange={(e) => setNewTaxRate(e.target.value)}
+                />
+                <select
+                  className="w-32 border border-slate-200 rounded px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white font-medium text-slate-700 cursor-pointer"
+                  value={newTaxType}
+                  onChange={(e) => setNewTaxType(e.target.value)}
+                >
+                  <option value="Other">Other</option>
+                  <option value="SGST">SGST</option>
+                  <option value="CGST">CGST</option>
+                  <option value="IGST">IGST</option>
+                  <option value="CESS">CESS</option>
+                  <option value="Flood CESS">Flood CESS</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 p-4 border-t border-slate-100 bg-slate-50">
+              <button onClick={() => setShowAddTaxRateModal(false)} className="px-4 py-1.5 text-[13px] font-bold text-blue-500 hover:bg-blue-100 rounded transition-colors cursor-pointer">
+                CANCEL
+              </button>
+              <button
+                onClick={() => {
+                  if (!newTaxName || !newTaxRate) {
+                    showToastMessage('fields cannot be empty', 'error');
+                    return;
+                  }
+
+                  if (editingTaxRateIndex !== null) {
+                    const newList = [...taxRatesList];
+                    newList[editingTaxRateIndex] = { name: newTaxName, rate: parseFloat(newTaxRate) || 0, type: newTaxType };
+                    setTaxRatesList(newList);
+                    showToastMessage('Tax rate updated successfully.', 'success');
+                  } else {
+                    setTaxRatesList([...taxRatesList, { name: newTaxName, rate: parseFloat(newTaxRate) || 0, type: newTaxType }]);
+                    showToastMessage('Tax rate added successfully.', 'success');
+                  }
+                  setShowAddTaxRateModal(false);
+                  setNewTaxName('');
+                  setNewTaxRate('');
+                  setNewTaxType('Other');
+                }}
+                className="px-6 py-1.5 bg-blue-500 hover:bg-blue-600 text-white text-[13px] font-bold rounded shadow-sm transition-all cursor-pointer"
+              >
+                SAVE
               </button>
             </div>
           </div>
         </div>
       )}
+
+      {showAddTaxGroupModal && (
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 shadow-2xl backdrop-blur-sm">
+          <div className="bg-white rounded-lg shadow-2xl w-[400px] overflow-hidden flex flex-col max-h-[80vh]">
+            <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50/50">
+              <h2 className="text-sm font-bold text-slate-800">{editingTaxGroupIndex !== null ? 'Edit Tax Group' : 'Add Tax Group'}</h2>
+              <button onClick={() => setShowAddTaxGroupModal(false)} className="p-1 hover:bg-slate-200 rounded-full text-slate-400 hover:text-slate-600 transition-colors cursor-pointer bg-white border border-slate-200">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="p-5 flex-1 overflow-hidden flex flex-col space-y-4">
+              <input
+                type="text"
+                placeholder="Enter Group Name"
+                className="w-full border border-slate-200 rounded px-3 py-2 text-sm outline-none focus:border-blue-500 text-slate-700 font-medium shrink-0"
+                value={newGroupName}
+                onChange={(e) => setNewGroupName(e.target.value)}
+              />
+
+              <div className="flex-1 overflow-hidden flex flex-col">
+                <h3 className="text-[13px] font-bold text-slate-800 mb-3 shrink-0">Select Taxes</h3>
+                <div className="space-y-3 overflow-y-auto pr-2 scrollbar-hide py-1">
+                  {taxRatesList.map((tax, i) => (
+                    <label key={i} className="flex items-center justify-between cursor-pointer group">
+                      <span className="text-[13px] text-slate-700 font-medium">{tax.name}</span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[13px] text-slate-500">{tax.rate}%</span>
+                        <div className="relative flex items-center justify-center">
+                          <input
+                            type="checkbox"
+                            className="peer appearance-none w-4 h-4 border border-slate-300 rounded-sm checked:bg-blue-500 checked:border-blue-500 cursor-pointer transition-colors"
+                            checked={selectedGroupTaxes.includes(tax.name)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSelectedGroupTaxes([...selectedGroupTaxes, tax.name]);
+                              } else {
+                                setSelectedGroupTaxes(selectedGroupTaxes.filter(t => t !== tax.name));
+                              }
+                            }}
+                          />
+                          <Check className="w-3 h-3 text-white absolute pointer-events-none opacity-0 peer-checked:opacity-100" />
+                        </div>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 p-4 border-t border-slate-100 bg-slate-50 shrink-0">
+              <button onClick={() => setShowAddTaxGroupModal(false)} className="px-4 py-1.5 text-[13px] font-bold text-white bg-blue-500 hover:bg-blue-600 rounded shadow-sm transition-colors cursor-pointer">
+                CANCEL
+              </button>
+              <button
+                onClick={() => {
+                  if (!newGroupName.trim()) {
+                    showToastMessage('fields cannot be empty', 'error');
+                    return;
+                  }
+
+                  const details = selectedGroupTaxes.length > 0 ? selectedGroupTaxes.join(' ') : 'No taxes selected';
+
+                  if (editingTaxGroupIndex !== null) {
+                    const newList = [...taxGroupList];
+                    newList[editingTaxGroupIndex] = { name: newGroupName.trim(), details };
+                    setTaxGroupList(newList);
+                    showToastMessage('Tax group updated successfully.', 'success');
+                  } else {
+                    setTaxGroupList([...taxGroupList, { name: newGroupName.trim(), details }]);
+                    showToastMessage('Tax group added successfully.', 'success');
+                  }
+                  setShowAddTaxGroupModal(false);
+                  setNewGroupName('');
+                  setSelectedGroupTaxes([]);
+                }}
+                className="px-6 py-1.5 bg-blue-500 hover:bg-blue-600 text-white text-[13px] font-bold rounded shadow-sm transition-all cursor-pointer"
+              >
+                SAVE
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* Native-like Windows Confirm Dialog */}
+      {deleteConfirm && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-transparent">
+          <div className="absolute inset-0" onClick={() => setDeleteConfirm(null)}></div>
+
+          <div className="relative w-[360px] bg-[#f0f0f0] border border-[#0078D7] shadow-[0_4px_12px_rgba(0,0,0,0.15)] flex flex-col font-sans" style={{ fontFamily: '"Segoe UI", sans-serif' }}>
+            {/* Title Bar */}
+            <div className="flex items-center justify-between bg-[#f0f0f0] px-2 py-1 select-none">
+              <span className="text-[12px] text-black">Kasho</span>
+              <button
+                onClick={() => setDeleteConfirm(null)}
+                className="hover:bg-[#E81123] hover:text-white px-3 py-1 text-black transition-colors"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="bg-[#f0f0f0] px-6 pt-4 pb-6 flex flex-col">
+              <span className="text-[14px] text-black">
+                {deleteConfirm.type === 'rate'
+                  ? 'Do you want to delete this tax rate?'
+                  : 'Do you want to delete this tax group?'}
+              </span>
+            </div>
+
+            {/* Footer / Buttons */}
+            <div className="bg-[#f0f0f0] px-4 py-3 flex justify-end gap-2 border-t border-[#DFDFDF]/0">
+              <button
+                onClick={() => {
+                  if (deleteConfirm.type === 'rate') {
+                    setTaxRatesList(taxRatesList.filter((_, idx) => idx !== deleteConfirm.index));
+                    showToastMessage('Tax rate deleted successfully.', 'success');
+                  } else {
+                    setTaxGroupList(taxGroupList.filter((_, idx) => idx !== deleteConfirm.index));
+                    showToastMessage('Tax group deleted successfully.', 'success');
+                  }
+                  setDeleteConfirm(null);
+                }}
+                className="px-6 py-1 bg-[#E1E1E1] border-2 border-[#0078D7] hover:bg-[#E5F1FB] text-[12px] text-black min-w-[75px] outline-none shadow-sm"
+              >
+                OK
+              </button>
+              <button
+                onClick={() => setDeleteConfirm(null)}
+                className="px-4 py-1 bg-[#E1E1E1] border border-[#ADADAD] hover:bg-[#E5F1FB] hover:border-[#0078D7] text-[12px] text-black min-w-[75px] outline-none shadow-sm"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Toast Notification */}
+      {toast && (
+        <div className={`fixed top-6 right-6 z-[250] flex items-center gap-3 px-4 py-3 min-w-[300px] rounded shadow-lg text-white text-sm font-semibold animate-in slide-in-from-top-4 ${toast.type === 'success' ? 'bg-[#5CB85C]' : 'bg-[#D9534F]'}`}>
+          {toast.type === 'success' ? (
+            <CheckCircle2 className="w-5 h-5 shrink-0" />
+          ) : (
+            <div className="w-5 h-5 shrink-0 rounded-full border-2 border-white flex items-center justify-center text-[12px] font-bold">!</div>
+          )}
+          <span className="flex-1">{toast.message}</span>
+          <button onClick={() => setToast(null)} className="hover:bg-white/20 p-1 rounded cursor-pointer transition-colors shrink-0">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
     </div>
   );
 }

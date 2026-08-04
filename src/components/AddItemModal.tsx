@@ -1,6 +1,9 @@
 import React, { useState, useRef } from 'react';
 import { Settings, X, Search, Camera, Info, Plus, Trash2, Calendar } from 'lucide-react';
 import { Item } from '../types';
+import { useBusinessData } from '../hooks/useBusinessData';
+import { useUnits } from '../hooks/useUnits';
+import { useTaxes } from '../hooks/useTaxes';
 
 interface AddItemModalProps {
   isOpen: boolean;
@@ -12,6 +15,10 @@ interface AddItemModalProps {
 type TabType = 'pricing' | 'stock';
 
 export default function AddItemModal({ isOpen, onClose, onSave, initialData }: AddItemModalProps) {
+  const { addParty } = useBusinessData();
+  const { units } = useUnits();
+  const { taxGroups } = useTaxes();
+
   // Common states
   const [activeTab, setActiveTab] = useState<TabType>('pricing');
 
@@ -79,6 +86,7 @@ export default function AddItemModal({ isOpen, onClose, onSave, initialData }: A
   const [minimumWholesaleQty, setMinimumWholesaleQty] = useState(
     initialData?.minimumWholesaleQty?.toString() || ''
   );
+  const [activeTaxDropdown, setActiveTaxDropdown] = useState(false);
 
   const [purchasePrice, setPurchasePrice] = useState(initialData?.purchasePrice?.toString() || '');
   const [taxRate, setTaxRate] = useState('GST@12%');
@@ -489,18 +497,39 @@ export default function AddItemModal({ isOpen, onClose, onSave, initialData }: A
                         <label className="absolute -top-2.5 left-2 bg-white px-1 text-[11px] font-medium text-slate-400 group-focus-within:text-blue-500 transition-colors z-10">
                           Tax Rate
                         </label>
-                        <select
-                          value={taxRate}
-                          onChange={(e) => setTaxRate(e.target.value)}
-                          className="w-full h-full px-3 text-[13px] font-medium text-slate-800 outline-none appearance-none cursor-pointer bg-transparent relative z-20"
-                          style={{ backgroundImage: 'url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%2364748b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3e%3cpolyline points=\'6 9 12 15 18 9\'/%3e%3c/svg%3e")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 12px center', backgroundSize: '16px' }}
+                        <div 
+                          className="w-full h-full px-3 text-[13px] font-medium text-slate-800 cursor-pointer bg-transparent relative z-20 flex justify-between items-center"
+                          onClick={() => setActiveTaxDropdown(!activeTaxDropdown)}
                         >
-                          <option>None</option>
-                          <option>GST@5%</option>
-                          <option>GST@12%</option>
-                          <option>GST@18%</option>
-                          <option>GST@28%</option>
-                        </select>
+                          <span>{taxRate || 'None'}</span>
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </div>
+                        
+                        {activeTaxDropdown && (
+                          <div className="absolute top-11 left-0 w-full bg-white border border-slate-200 shadow-lg rounded-md z-[100] max-h-48 overflow-y-auto">
+                            <div 
+                              className="p-2 hover:bg-slate-50 cursor-pointer text-[13px] border-b border-slate-50 font-medium text-slate-700"
+                              onClick={() => {
+                                setTaxRate('None');
+                                setActiveTaxDropdown(false);
+                              }}
+                            >
+                              None
+                            </div>
+                            {taxGroups.map(group => (
+                              <div 
+                                key={group.name}
+                                className="p-2 hover:bg-slate-50 cursor-pointer text-[13px] border-b border-slate-50 font-medium text-slate-700"
+                                onClick={() => {
+                                  setTaxRate(group.name);
+                                  setActiveTaxDropdown(false);
+                                }}
+                              >
+                                {group.name}
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

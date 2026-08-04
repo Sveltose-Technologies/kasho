@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Settings, Plus, ChevronDown, Calculator, X, Trash2, Calendar, FileText, PlusCircle } from 'lucide-react';
+import { useTaxes } from '../hooks/useTaxes';
 
 interface AddExpenseComponentProps {
   onClose: () => void;
@@ -34,6 +35,9 @@ export default function AddExpenseComponent({ onClose }: AddExpenseComponentProp
   const [showDescription, setShowDescription] = useState(false);
   const [showDiscount, setShowDiscount] = useState(false);
   const [isPaymentTypeOpen, setIsPaymentTypeOpen] = useState(false);
+  const [activeTaxDropdown, setActiveTaxDropdown] = useState<number | null>(null);
+
+  const { taxGroups } = useTaxes();
 
   const handleRowChange = (index: number, field: string, value: any) => {
     const newRows = [...rows];
@@ -232,13 +236,41 @@ export default function AddExpenseComponent({ onClose }: AddExpenseComponentProp
                     <input type="number" className="w-full border-none bg-transparent outline-none text-right" value={row.priceUnit || ''} onChange={(e) => handleRowChange(index, 'priceUnit', e.target.value)} placeholder="0" />
                   </td>
                   <td className="py-2 px-3 border-r border-slate-200">
-                    <div className="flex gap-2 items-center justify-between">
-                      <select className="border-none bg-transparent outline-none text-xs w-20">
-                        <option>Select</option>
-                        <option>IGST@0%</option>
-                        <option>IGST@18%</option>
-                      </select>
-                      <span className="text-xs text-slate-600">{row.taxAmount || ''}</span>
+                    <div className="flex gap-2 items-center justify-between relative">
+                      <div 
+                        className="w-full border-none bg-transparent outline-none text-[11px] cursor-pointer text-slate-500 flex justify-between items-center"
+                        onClick={() => setActiveTaxDropdown(activeTaxDropdown === index ? null : index)}
+                      >
+                        <span className="truncate">{row.tax === 'NONE' ? 'Select' : row.tax}</span>
+                        <ChevronDown className="w-3 h-3 text-slate-800" />
+                      </div>
+                      
+                      {activeTaxDropdown === index && (
+                        <div className="absolute top-8 left-0 w-32 bg-white border border-slate-200 shadow-lg rounded-md z-50 max-h-48 overflow-y-auto">
+                          <div 
+                            className="p-2 hover:bg-slate-50 cursor-pointer text-xs border-b border-slate-50"
+                            onClick={() => {
+                              handleRowChange(index, 'tax', 'NONE');
+                              setActiveTaxDropdown(null);
+                            }}
+                          >
+                            NONE
+                          </div>
+                          {taxGroups.map(group => (
+                            <div 
+                              key={group.name}
+                              className="p-2 hover:bg-slate-50 cursor-pointer text-xs border-b border-slate-50"
+                              onClick={() => {
+                                handleRowChange(index, 'tax', group.name);
+                                setActiveTaxDropdown(null);
+                              }}
+                            >
+                              {group.name}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <span className="text-xs text-slate-600 ml-2">{row.taxAmount || ''}</span>
                     </div>
                   </td>
                   <td className="py-2 px-3 text-right font-medium text-slate-800">
