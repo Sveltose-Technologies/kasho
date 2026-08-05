@@ -17,12 +17,14 @@ const SETTINGS_TABS = [
 
 interface SettingsViewProps {
   loyaltyEnabled?: boolean;
+  godownEnabled?: boolean;
   onChangeLoyalty?: (enabled: boolean) => void;
+  onChangeGodown?: (enabled: boolean) => void;
   onExploreLoyalty?: () => void;
   onClose?: () => void;
 }
 
-export default function SettingsView({ loyaltyEnabled = false, onChangeLoyalty, onExploreLoyalty, onClose }: SettingsViewProps = {}) {
+export default function SettingsView({ loyaltyEnabled = false, godownEnabled = true, onChangeLoyalty, onChangeGodown, onExploreLoyalty, onClose }: SettingsViewProps = {}) {
   const [activeTab, setActiveTab] = useState('GENERAL');
 
   // Modal states
@@ -46,7 +48,6 @@ export default function SettingsView({ loyaltyEnabled = false, onChangeLoyalty, 
   const [goodsReturnOnChallan, setGoodsReturnOnChallan] = useState(true);
   const [printAmountOnChallan, setPrintAmountOnChallan] = useState(false);
   const [multiFirm, setMultiFirm] = useState(true);
-  const [godownManagement, setGodownManagement] = useState(true);
   const [autoBackup, setAutoBackup] = useState(false);
   const [auditTrail, setAuditTrail] = useState(true);
 
@@ -313,7 +314,7 @@ export default function SettingsView({ loyaltyEnabled = false, onChangeLoyalty, 
                 <p className="text-[11px] text-slate-500 mb-4 leading-relaxed pr-4">
                   Manage all your stores/godowns and transfer stock seamlessly between them. Using this feature, you can transfer stock between stores/godowns and manage your inventory more efficiently.
                 </p>
-                <Checkbox label={<>Godown management & Stock transfer <span className="text-[10px] bg-red-100 text-red-600 font-bold px-1.5 py-0.5 rounded ml-1 uppercase tracking-wider">New</span></>} checked={godownManagement} onChange={setGodownManagement} info />
+                <Checkbox label={<>Godown management & Stock transfer <span className="text-[10px] bg-red-100 text-red-600 font-bold px-1.5 py-0.5 rounded ml-1 uppercase tracking-wider">New</span></>} checked={godownEnabled} onChange={onChangeGodown || (() => {})} info />
               </div>
 
               {/* Right Column */}

@@ -6,7 +6,7 @@
       "phone": "9424055898",
       "email": "billing@acme.com",
       "type": "customer",
-      "balance": 1292,
+      "balance": 17917,
       "address": "128 Industrial Parkway, Suite A, New York, NY",
       "createdAt": "2026-06-01T10:00:00.000Z"
     },
@@ -46,7 +46,7 @@
       "phone": "9424033787",
       "email": "ankit@gmail.com",
       "type": "customer",
-      "balance": -1000,
+      "balance": 14209,
       "address": "14 b, New Delhi",
       "createdAt": "2026-07-08T12:30:16.044Z"
     }
@@ -58,7 +58,7 @@
       "sku": "MS-W300-BLK",
       "purchasePrice": 15,
       "salePrice": 35,
-      "stock": 42,
+      "stock": 41,
       "category": "Peripherals",
       "minStockAlert": 10,
       "createdAt": "2026-06-01T10:00:00.000Z"
@@ -80,7 +80,7 @@
       "sku": "MN-C34-IPS",
       "purchasePrice": 180,
       "salePrice": 349.99,
-      "stock": 4,
+      "stock": 3,
       "category": "Monitors",
       "minStockAlert": 5,
       "createdAt": "2026-06-02T16:20:00.000Z"
@@ -91,7 +91,7 @@
       "sku": "HUB-C8-SLV",
       "purchasePrice": 12.5,
       "salePrice": 29.99,
-      "stock": 65,
+      "stock": 64,
       "category": "Adapters",
       "minStockAlert": 15,
       "createdAt": "2026-06-05T11:00:00.000Z"
@@ -168,6 +168,84 @@
       "status": "partial",
       "notes": "Delivery scheduled for Wednesday.",
       "createdAt": "2026-06-22T11:30:00.000Z"
+    },
+    {
+      "id": "inv_1785923320403",
+      "invoiceNumber": "INV-2026-003",
+      "date": "2026-08-05T09:48:40.403Z",
+      "partyId": "p1",
+      "partyName": "Ashish",
+      "items": [
+        {
+          "itemId": "i3",
+          "name": "UltraWide Curved Monitor 34\"",
+          "quantity": 1,
+          "unitPrice": 17500,
+          "discount": 5,
+          "total": 16625
+        }
+      ],
+      "subtotal": 16625,
+      "discount": 0,
+      "tax": 0,
+      "taxAmount": 0,
+      "total": 16625,
+      "paidAmount": 0,
+      "status": "unpaid",
+      "notes": "",
+      "createdAt": "2026-08-05T09:48:40.403Z"
+    },
+    {
+      "id": "inv_1785923605752",
+      "invoiceNumber": "INV-2026-004",
+      "date": "2026-08-05T09:53:25.752Z",
+      "partyId": "party_1783513816044",
+      "partyName": "Ankit",
+      "items": [
+        {
+          "itemId": "i1",
+          "name": "Pro Wireless Mouse M300",
+          "quantity": 1,
+          "unitPrice": 15500,
+          "discount": 5,
+          "total": 14725
+        }
+      ],
+      "subtotal": 14725,
+      "discount": 0,
+      "tax": 0,
+      "taxAmount": 0,
+      "total": 14725,
+      "paidAmount": 0,
+      "status": "unpaid",
+      "notes": "",
+      "createdAt": "2026-08-05T09:53:25.752Z"
+    },
+    {
+      "id": "inv_1785923706037",
+      "invoiceNumber": "INV-2026-005",
+      "date": "2026-08-05T09:55:06.037Z",
+      "partyId": "party_1783513816044",
+      "partyName": "Ankit",
+      "items": [
+        {
+          "itemId": "i4",
+          "name": "USB-C Multiport Adapter 8-in-1",
+          "quantity": 1,
+          "unitPrice": 499,
+          "discount": 15,
+          "total": 484
+        }
+      ],
+      "subtotal": 484,
+      "discount": 0,
+      "tax": 0,
+      "taxAmount": 0,
+      "total": 484,
+      "paidAmount": 0,
+      "status": "unpaid",
+      "notes": "",
+      "createdAt": "2026-08-05T09:55:06.037Z"
     }
   ],
   "transactions": [
@@ -224,6 +302,39 @@
       "amount": 128,
       "description": "for testing",
       "createdAt": "2026-07-24T10:34:00.978Z"
+    },
+    {
+      "id": "t_sale_1785923320403",
+      "type": "sale",
+      "date": "2026-08-05T09:48:40.403Z",
+      "partyId": "p1",
+      "partyName": "Ashish",
+      "invoiceId": "inv_1785923320403",
+      "amount": 16625,
+      "description": "Invoice INV-2026-003 issued",
+      "createdAt": "2026-08-05T09:48:40.403Z"
+    },
+    {
+      "id": "t_sale_1785923605752",
+      "type": "sale",
+      "date": "2026-08-05T09:53:25.752Z",
+      "partyId": "party_1783513816044",
+      "partyName": "Ankit",
+      "invoiceId": "inv_1785923605752",
+      "amount": 14725,
+      "description": "Invoice INV-2026-004 issued",
+      "createdAt": "2026-08-05T09:53:25.752Z"
+    },
+    {
+      "id": "t_sale_1785923706037",
+      "type": "sale",
+      "date": "2026-08-05T09:55:06.037Z",
+      "partyId": "party_1783513816044",
+      "partyName": "Ankit",
+      "invoiceId": "inv_1785923706037",
+      "amount": 484,
+      "description": "Invoice INV-2026-005 issued",
+      "createdAt": "2026-08-05T09:55:06.037Z"
     }
   ],
   "profile": {

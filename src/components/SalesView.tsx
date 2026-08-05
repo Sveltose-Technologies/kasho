@@ -49,6 +49,15 @@ export default function SalesView({
 }: SalesViewProps) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'paid' | 'unpaid' | 'partial'>('all');
+  
+  const today = new Date();
+  const currentMonthStart = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+  const currentMonthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().split('T')[0];
+  
+  const [startDate, setStartDate] = useState(currentMonthStart);
+  const [endDate, setEndDate] = useState(currentMonthEnd);
+  const [partyFilter, setPartyFilter] = useState('all');
+  
   const [showCreator, setShowCreator] = useState(false);
 
   // Invoice Builder state
@@ -72,7 +81,20 @@ export default function SalesView({
     const matchesSearch = inv.invoiceNumber.toLowerCase().includes(search.toLowerCase()) ||
       inv.partyName.toLowerCase().includes(search.toLowerCase());
     const matchesStatus = statusFilter === 'all' || inv.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    const matchesParty = partyFilter === 'all' || inv.partyId === partyFilter;
+    
+    // Convert dates to timestamps for reliable comparison
+    const invTime = new Date(inv.date).getTime();
+    const startTime = new Date(startDate).getTime();
+    
+    // Add 1 day to end date to make it inclusive up to midnight
+    const end = new Date(endDate);
+    end.setDate(end.getDate() + 1);
+    const endTime = end.getTime();
+    
+    const matchesDate = invTime >= startTime && invTime < endTime;
+    
+    return matchesSearch && matchesStatus && matchesParty && matchesDate;
   });
 
   const handleAddRow = () => {
@@ -206,27 +228,38 @@ export default function SalesView({
           <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 bg-white flex-wrap">
             <div className="flex items-center gap-2 text-slate-600 text-xs">
               <span>Filter by:</span>
-              <button className="flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 rounded-md border border-slate-200">
-                Custom
-                <ChevronDown className="w-3.5 h-3.5" />
-              </button>
             </div>
 
-            <button className="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 rounded-md border border-slate-200 text-xs text-slate-600">
+            <div className="flex items-center gap-2 bg-slate-50 px-2 py-1 rounded-md border border-slate-200">
               <Calendar className="w-3.5 h-3.5 text-blue-500" />
-              01/06/2026 To 30/06/2026
-            </button>
+              <div className="flex items-center gap-1 text-xs">
+                <input 
+                  type="date" 
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="bg-transparent outline-none text-slate-700"
+                />
+                <span className="text-slate-400">To</span>
+                <input 
+                  type="date" 
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="bg-transparent outline-none text-slate-700"
+                />
+              </div>
+            </div>
 
-            <button className="flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 rounded-md border border-slate-200 text-xs text-slate-600">
-              All Firms
-              <ChevronDown className="w-3.5 h-3.5" />
-            </button>
-
-            <button className="flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 rounded-md border border-slate-200 text-xs text-slate-600">
-              All Users
-              <ChevronDown className="w-3.5 h-3.5" />
-            </button>
-
+            <select 
+              value={partyFilter}
+              onChange={(e) => setPartyFilter(e.target.value)}
+              className="bg-slate-50 hover:bg-slate-100 px-3 py-1.5 rounded-md border border-slate-200 text-xs text-slate-600 outline-none cursor-pointer"
+            >
+              <option value="all">All Users (Parties)</option>
+              {customers.map(p => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+            
             <button className="flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 rounded-md border border-slate-200 text-xs text-slate-600">
               All Godown
               <ChevronDown className="w-3.5 h-3.5" />

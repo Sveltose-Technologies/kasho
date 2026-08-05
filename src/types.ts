@@ -114,3 +114,27 @@ export interface BusinessProfile {
   pincode: string;
   address: string;
 }
+export interface Godown {
+  id: string;
+  name: string;
+  type: string;
+  phone?: string;
+  email?: string;
+  gstin?: string;
+  pincode?: string;
+  address?: string;
+}
+
+export interface StockTransfer {
+  id: string;
+  date: string;
+  fromGodownId: string;
+  toGodownId: string;
+  items: {
+    itemId: string;
+    itemName: string;
+    itemCode: string;
+    quantity: number;
+    unit: string;
+  }[];
+}

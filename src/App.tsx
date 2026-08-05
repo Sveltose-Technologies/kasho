@@ -51,7 +51,9 @@ import PurchaseOrderView from './components/PurchaseOrderView';
 import PurchaseReturnView from './components/PurchaseReturnView';
 import GodownsView from './components/GodownsView';
 import LoyaltyPointsView from './components/LoyaltyPointsView';
-import { SalesInvoice } from './types';
+import AddDebitNoteTabsContainer from './components/AddDebitNoteTabsContainer';
+import StockTransferView from './components/StockTransferView';
+import { SalesInvoice, Godown, StockTransfer } from './types';
 
 export default function App() {
   const {
@@ -83,6 +85,29 @@ export default function App() {
   const [showMobileDropdown, setShowMobileDropdown] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>('parties');
   const [loyaltyEnabled, setLoyaltyEnabled] = useState(false);
+  const [godownEnabled, setGodownEnabled] = useState(true);
+  const [debitNotes, setDebitNotes] = useState<any[]>([]);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  
+  const [godowns, setGodowns] = useState<Godown[]>([
+    { id: '1', name: 'Main Godown', type: 'Main Godown', phone: '', email: '', gstin: '', pincode: '', address: '' }
+  ]);
+  const [stockTransfers, setStockTransfers] = useState<StockTransfer[]>([]);
+
+  const handleCreateDebitNote = async (data: any) => {
+    const party = parties.find(p => p.id === data.partyId);
+    const newDebitNote = {
+      ...data,
+      id: Math.random().toString(36).substr(2, 9),
+      partyName: party?.name || 'Unknown Party',
+      createdAt: new Date().toISOString()
+    };
+    setDebitNotes([...debitNotes, newDebitNote]);
+    setToastMessage("Saved successfully");
+    setTimeout(() => setToastMessage(null), 3000);
+    handleSelectTab('purchase-return');
+    return true;
+  };
 
   const menuItems = [
     { id: 'dashboard', label: 'Home', icon: Home },
@@ -95,7 +120,7 @@ export default function App() {
     {
       id: 'items-menu', label: 'Items', icon: Package, subItems: [
         { id: 'items', label: 'Item Details', actionIcon: Plus },
-        { id: 'godowns', label: 'Godown Management' }
+        ...(godownEnabled ? [{ id: 'godowns', label: 'Godown Management' }] : [])
       ]
     },
     {
@@ -282,7 +307,7 @@ export default function App() {
       <div className="flex-1 flex" id="main-content-row">
 
         {/* DESKTOP SIDEBAR - COLLAPSIBLE NAVIGATION */}
-        <aside className="hidden md:flex flex-col w-[260px] bg-[#171822] text-white border-r border-[#171822] pb-0 pt-3 justify-between select-none print:hidden h-full">
+        <aside className="hidden md:flex flex-col w-[300px] bg-[#171822] text-white border-r border-[#171822] pb-0 pt-3 justify-between select-none print:hidden h-full">
 
           {/* Search Bar matching image */}
           <div className="px-3 mb-2">
@@ -322,7 +347,7 @@ export default function App() {
                       )}
                       <div className="flex items-center gap-3 overflow-hidden">
                         <MenuIcon className={`w-4 h-4 shrink-0 ${isActive ? 'text-red-500' : 'text-slate-400'}`} />
-                        <span className="truncate">{menu.label}</span>
+                        <span className="whitespace-normal break-words text-left">{menu.label}</span>
                       </div>
                     </button>
                   );
@@ -346,7 +371,7 @@ export default function App() {
                       )}
                       <div className="flex items-center gap-3 overflow-hidden">
                         <MenuIcon className={`w-4 h-4 shrink-0 ${(isChildActive || isOpen) ? 'text-red-500' : 'text-slate-400'}`} />
-                        <span className="truncate">{menu.label}</span>
+                        <span className="whitespace-normal break-words text-left">{menu.label}</span>
                       </div>
                       <ChevronRight className={`w-4 h-4 ${(isChildActive || isOpen) ? 'text-white' : 'text-slate-500'} transition-transform ${isOpen ? 'rotate-90' : ''}`} />
                     </button>
@@ -376,7 +401,7 @@ export default function App() {
                                   {isActive && (
                                     <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-red-500 rounded-r-md"></div>
                                   )}
-                                  <span className="truncate flex-1 text-left mr-2">{sub.label}</span>
+                                  <span className="whitespace-normal flex-1 text-left mr-2 break-words">{sub.label}</span>
                                   {ActionIcon && <ActionIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />}
                                 </button>
                               );
@@ -435,7 +460,7 @@ export default function App() {
         </aside>
 
         {/* 3. WORKING AREA/STAGE FOR RENDERED COMPONENT */}
-        <main className="flex-1 p-4 md:p-8 overflow-y-auto max-w-7xl mx-auto w-full">
+        <main className={`flex-1 overflow-y-auto max-w-7xl mx-auto w-full ${activeTab === 'purchase-return' ? 'p-0' : activeTab === 'dashboard' ? 'px-4 md:px-8 pb-4 md:pb-8 pt-0 md:pt-0' : 'p-4 md:p-8'}`}>
 
           {/* Error Banner Container */}
           {error && (
@@ -508,6 +533,27 @@ export default function App() {
                   {activeTab === 'loyalty-points' && (
                     <LoyaltyPointsView />
                   )}
+                  {activeTab === 'godowns' && (
+                    <GodownsView 
+                      godowns={godowns}
+                      setGodowns={setGodowns}
+                      onTransferStock={() => handleSelectTab('stock-transfer')}
+                    />
+                  )}
+                  {activeTab === 'stock-transfer' && (
+                    <StockTransferView 
+                      godowns={godowns}
+                      items={items}
+                      onAddGodown={(g) => setGodowns([...godowns, g])}
+                      onTransfer={(t) => {
+                        setStockTransfers([...stockTransfers, t]);
+                        handleSelectTab('godowns');
+                        setToastMessage("Transfer completed successfully");
+                        setTimeout(() => setToastMessage(null), 3000);
+                      }}
+                      onBack={() => handleSelectTab('godowns')}
+                    />
+                  )}
 
                   {activeTab === 'items' && (
                     <ItemsView
@@ -519,9 +565,7 @@ export default function App() {
                     />
                   )}
 
-                  {activeTab === 'godowns' && (
-                    <GodownsView />
-                  )}
+
 
                   {activeTab === 'sales' && (
                     <SalesView
@@ -575,7 +619,19 @@ export default function App() {
                     <PurchaseOrderView />
                   )}
                   {activeTab === 'purchase-return' && (
-                    <PurchaseReturnView />
+                    <PurchaseReturnView 
+                      onAddDebitNote={() => handleSelectTab('debit-note-form')} 
+                      debitNotes={debitNotes}
+                    />
+                  )}
+                  {activeTab === 'debit-note-form' && (
+                    <AddDebitNoteTabsContainer 
+                      onClose={() => handleSelectTab('purchase-return')}
+                      parties={parties}
+                      items={items}
+                      onAddParty={addParty}
+                      onCreateDebitNote={handleCreateDebitNote}
+                    />
                   )}
 
                   {activeTab === 'transactions' && (
@@ -611,9 +667,16 @@ export default function App() {
                   {activeTab === 'settings' && (
                     <SettingsView
                       loyaltyEnabled={loyaltyEnabled}
+                      godownEnabled={godownEnabled}
                       onChangeLoyalty={(enabled) => {
                         setLoyaltyEnabled(enabled);
                         if (!enabled && activeTab === 'loyalty-points') {
+                          handleSelectTab('dashboard');
+                        }
+                      }}
+                      onChangeGodown={(enabled) => {
+                        setGodownEnabled(enabled);
+                        if (!enabled && activeTab === 'godowns') {
                           handleSelectTab('dashboard');
                         }
                       }}
@@ -631,6 +694,12 @@ export default function App() {
           </div>
         </main>
       </div>
+
+      {toastMessage && (
+        <div className="fixed bottom-10 left-1/2 -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-lg shadow-xl z-[9999] font-medium transition-all animate-bounce">
+          {toastMessage}
+        </div>
+      )}
 
       {/* 4. BOTTOM MOBILE FIXED MENU BAR - VISUALLY FLOATING FOR ERGONOMIC TOUCH */}
       <footer className="md:hidden sticky bottom-0 z-40 bg-white border-t border-slate-100 px-3 py-2 flex items-center justify-around select-none print:hidden shadow-lg">
