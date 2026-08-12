@@ -84,6 +84,7 @@ export default function ItemsView({
   const [category, setCategory] = useState('');
   const [minStockAlert, setMinStockAlert] = useState('5');
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [isAddingService, setIsAddingService] = useState(false);
 
   // Stock Adjustment state
   const [adjustmentQuantity, setAdjustmentQuantity] = useState('');
@@ -103,6 +104,7 @@ export default function ItemsView({
     setCategory('');
     setMinStockAlert('5');
     setEditingItemId(null);
+    setIsAddingService(false);
   };
 
   const handleModalSave = async (itemData: Omit<Item, 'id' | 'createdAt'>) => {
@@ -471,7 +473,10 @@ export default function ItemsView({
             <p className="text-[13px] text-slate-500 font-medium mb-6 text-center max-w-sm">
               Add services you provide to your customers and create Sale Invoices for them faster.
             </p>
-            <button className="px-6 py-2.5 bg-orange-400 hover:bg-orange-500 text-white font-bold text-sm rounded shadow-sm transition-all cursor-pointer">
+            <button 
+              onClick={() => { resetForm(); setIsAddingService(true); setShowAddModal(true); }}
+              className="px-6 py-2.5 bg-orange-400 hover:bg-orange-500 text-white font-bold text-sm rounded shadow-sm transition-all cursor-pointer"
+            >
               Add Your First Service
             </button>
           </div>
@@ -706,6 +711,7 @@ export default function ItemsView({
           onClose={() => setShowAddModal(false)}
           onSave={handleModalSave}
           initialData={selectedItem && editingItemId === selectedItem.id ? selectedItem : null}
+          initialIsService={isAddingService}
         />
       )}
 

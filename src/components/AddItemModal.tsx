@@ -10,11 +10,12 @@ interface AddItemModalProps {
   onClose: () => void;
   onSave: (item: Omit<Item, 'id' | 'createdAt'>) => void;
   initialData?: Item | null;
+  initialIsService?: boolean;
 }
 
 type TabType = 'pricing' | 'stock';
 
-export default function AddItemModal({ isOpen, onClose, onSave, initialData }: AddItemModalProps) {
+export default function AddItemModal({ isOpen, onClose, onSave, initialData, initialIsService }: AddItemModalProps) {
   const { addParty } = useBusinessData();
   const { units } = useUnits();
   const { taxGroups } = useTaxes();
@@ -23,7 +24,7 @@ export default function AddItemModal({ isOpen, onClose, onSave, initialData }: A
   const [activeTab, setActiveTab] = useState<TabType>('pricing');
 
   // Top Section States
-  const [isService, setIsService] = useState(false);
+  const [isService, setIsService] = useState(initialIsService || false);
   const [name, setName] = useState(initialData?.name || '');
   const [images, setImages] = useState<string[]>(initialData?.images || []);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -146,7 +147,12 @@ export default function AddItemModal({ isOpen, onClose, onSave, initialData }: A
             <div className="flex items-center gap-2">
               <span className={`text-[13px] font-bold ${!isService ? 'text-blue-500' : 'text-slate-400'}`}>Product</span>
               <button
-                onClick={() => setIsService(!isService)}
+                onClick={() => {
+                  setIsService(!isService);
+                  if (!isService && activeTab === 'stock') {
+                    setActiveTab('pricing');
+                  }
+                }}
                 className={`w-10 h-5 rounded-full relative transition-colors ${isService ? 'bg-blue-500' : 'bg-blue-500'}`}
               >
                 <div className={`w-3.5 h-3.5 bg-white rounded-full absolute top-[3px] transition-all shadow-sm ${!isService ? 'left-[3px]' : 'left-[23px]'}`} />
@@ -304,16 +310,18 @@ export default function AddItemModal({ isOpen, onClose, onSave, initialData }: A
                   <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-red-500 rounded-t-full" />
                 )}
               </button>
-              <button
-                className={`pb-3 text-[13px] font-bold transition-all relative ${activeTab === 'stock' ? 'text-red-500' : 'text-slate-400 hover:text-slate-600'
-                  }`}
-                onClick={() => setActiveTab('stock')}
-              >
-                Stock
-                {activeTab === 'stock' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-red-500 rounded-t-full" />
-                )}
-              </button>
+              {!isService && (
+                <button
+                  className={`pb-3 text-[13px] font-bold transition-all relative ${activeTab === 'stock' ? 'text-red-500' : 'text-slate-400 hover:text-slate-600'
+                    }`}
+                  onClick={() => setActiveTab('stock')}
+                >
+                  Stock
+                  {activeTab === 'stock' && (
+                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-red-500 rounded-t-full" />
+                  )}
+                </button>
+              )}
             </div>
 
             {/* Tab Content */}
@@ -322,7 +330,8 @@ export default function AddItemModal({ isOpen, onClose, onSave, initialData }: A
               {activeTab === 'pricing' && (
                 <>
                   {/* MRP Section */}
-                  <div className="bg-white border border-slate-200 rounded-lg p-5">
+                  {!isService && (
+                    <div className="bg-white border border-slate-200 rounded-lg p-5">
                     <h3 className="text-[13px] font-bold text-slate-700 mb-4">MRP</h3>
                     <div className="w-64 relative">
                       <input
@@ -335,6 +344,7 @@ export default function AddItemModal({ isOpen, onClose, onSave, initialData }: A
                       <Info className="w-4 h-4 text-slate-300 absolute right-3 top-2.5" />
                     </div>
                   </div>
+                  )}
 
                   {/* Sale Price Section */}
                   <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
@@ -395,8 +405,10 @@ export default function AddItemModal({ isOpen, onClose, onSave, initialData }: A
                       </div>
                     </div>
 
-                    {!showWholesalePrice ? (
-                      <button
+                    {!isService && (
+                      <>
+                        {!showWholesalePrice ? (
+                          <button
                         onClick={() => setShowWholesalePrice(true)}
                         className="flex items-center gap-1.5 text-[13px] font-bold text-blue-500 hover:text-blue-600 mt-2"
                       >
@@ -460,9 +472,12 @@ export default function AddItemModal({ isOpen, onClose, onSave, initialData }: A
                         </div>
                       </div>
                     )}
-                  </div>
+                  </>
+                )}
+              </div>
 
                   {/* Purchase Price & Taxes Bottom Section */}
+                  {!isService && (
                   <div className="grid grid-cols-2 gap-4">
                     <div className="bg-white border border-slate-200 rounded-lg p-5">
                       <h3 className="text-[13px] font-bold text-slate-700 mb-4">Purchase Price</h3>
@@ -533,10 +548,11 @@ export default function AddItemModal({ isOpen, onClose, onSave, initialData }: A
                       </div>
                     </div>
                   </div>
+                  )}
                 </>
               )}
 
-              {activeTab === 'stock' && (
+              {activeTab === 'stock' && !isService && (
                 <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-8 min-h-[300px] pt-7">
 
                   <div className="flex gap-6">
