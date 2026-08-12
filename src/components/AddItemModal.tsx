@@ -699,10 +699,9 @@ export default function AddItemModal({ isOpen, onClose, onSave, initialData, ini
                     className="w-full border border-slate-300 rounded px-2.5 py-1.5 text-[13px] text-slate-700 outline-none focus:border-blue-400 bg-white"
                   >
                     <option value="NONE">None</option>
-                    <option value="NOS">NUMBERS (Nos)</option>
-                    <option value="GM">GRAMMES (Gm)</option>
-                    <option value="KGS">KGS (KGS)</option>
-                    <option value="PCS">PCS (Pcs)</option>
+                    {units.map(u => (
+                      <option key={u.id} value={u.shortName}>{u.fullName} ({u.shortName})</option>
+                    ))}
                   </select>
                 </div>
                 <div className="flex-1">
@@ -713,10 +712,9 @@ export default function AddItemModal({ isOpen, onClose, onSave, initialData, ini
                     className="w-full border border-slate-300 rounded px-2.5 py-1.5 text-[13px] text-slate-700 outline-none focus:border-blue-400 bg-white"
                   >
                     <option value="None">None</option>
-                    <option value="NOS">NUMBERS (Nos)</option>
-                    <option value="GM">GRAMMES (Gm)</option>
-                    <option value="KGS">KGS (KGS)</option>
-                    <option value="PCS">PCS (Pcs)</option>
+                    {units.map(u => (
+                      <option key={u.id} value={u.shortName}>{u.fullName} ({u.shortName})</option>
+                    ))}
                   </select>
                 </div>
               </div>
